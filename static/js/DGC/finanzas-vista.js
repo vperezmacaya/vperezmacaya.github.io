@@ -15,7 +15,7 @@
 // sección de la ficha) y getSectorConfig / createOrUpdateChart de DGC/utils.js.
 
 const DGC_FV_TOP = 15;   // concesionarias del ranking
-const dgcFvCharts = { evolucion: null, ranking: null, margen: null, deuda: null };
+const dgcFvCharts = { evolucion: null, ranking: null, margen: null };
 
 function dgcFvEnUF(mm, anio, clase) {
     const uf = window.DGC_CMF && DGC_CMF.uf && DGC_CMF.uf[anio];
@@ -50,7 +50,7 @@ function dgcFvSociedades(lista) {
     return [...out.values()];
 }
 
-// Cifras de una sociedad en un año, en millones de UF
+// Cifras de una sociedad en un año, en millones de UF (la deuda, para el KPI)
 function dgcFvCifras(s, anio) {
     const a = s.soc.anios[anio];
     if (!a) return null;
@@ -263,55 +263,6 @@ function renderFinanzasVista(lista) {
             scales: {
                 x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 9.5 }, callback: (v) => `${v}%` } },
                 y: { grid: { display: false }, ticks: { color: textColor, font: { size: 9.5 } } },
-            },
-        },
-    });
-
-    // ── 4. Deuda financiera frente a ingresos (dispersión, escala logarítmica) ──
-    const puntos = conAnio.filter(s => s.c.ingresos > 0 && s.c.deuda > 0);
-    dgcFvSetText('fv-deuda-title', `Deuda financiera frente a ingresos ${anio}`);
-    dgcFvCharts.deuda = createOrUpdateChart('chartFvDeuda', dgcFvCharts.deuda, {
-        type: 'scatter',
-        data: {
-            datasets: [{
-                label: 'Sociedades',
-                data: puntos.map(s => ({ x: s.c.ingresos, y: s.c.deuda })),
-                backgroundColor: puntos.map(s => s.color + 'cc'), borderColor: puntos.map(s => s.color),
-                borderWidth: 1, pointRadius: 5, pointHoverRadius: 7,
-            }],
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            onClick: (evt, els) => { if (els.length) dgcFvAbrirFicha(puntos[els[0].index].code); },
-            onHover: dgcFvCursor,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    enabled: false, external: dgcFinTooltip,
-                    callbacks: {
-                        title: (items) => puntos[items[0].dataIndex].nombre,
-                        label: (ctx) => {
-                            const s = puntos[ctx.dataIndex];
-                            return [` ${s.sector}`,
-                                ` Ingresos ${anio}: ${dgcFvFmt(s.c.ingresos)} MM UF`,
-                                ` Deuda financiera: ${dgcFvFmt(s.c.deuda)} MM UF`,
-                                ` Deuda / ingresos: ${(s.c.deuda / s.c.ingresos).toFixed(1).replace('.', ',')} veces`];
-                        },
-                        afterBody: () => ['Clic para abrir su ficha'],
-                    },
-                },
-            },
-            scales: {
-                x: {
-                    type: 'logarithmic', grid: { color: gridColor },
-                    ticks: { color: textColor, font: { size: 9.5 }, maxRotation: 0, callback: (v) => ([0.01, 0.1, 1, 10, 100].includes(v) ? v.toLocaleString('es-CL') : '') },
-                    title: { display: true, text: `Ingresos ${anio} (MM UF)`, color: textColor, font: { size: 9.5, weight: '600' } },
-                },
-                y: {
-                    type: 'logarithmic', grid: { color: gridColor },
-                    ticks: { color: textColor, font: { size: 9.5 }, maxRotation: 0, callback: (v) => ([0.01, 0.1, 1, 10, 100].includes(v) ? v.toLocaleString('es-CL') : '') },
-                    title: { display: true, text: 'Deuda financiera (MM UF)', color: textColor, font: { size: 9.5, weight: '600' } },
-                },
             },
         },
     });
