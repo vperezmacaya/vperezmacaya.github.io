@@ -4,9 +4,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CATLEC · Observatorio de Infraestructura y Logística</title>
-    <meta name="description"
-        content="Observatorio de datos de infraestructura, transporte y logística de Chile. Departamento de Ingeniería Industrial, Facultad de Ingeniería, Universidad de Concepción. Proyecto financiado por ANID.">
+    <title>Observatorio de Infraestructura y Logística de Chile · CATLEC</title>
+    <meta name="description" content="Observatorio de infraestructura y logística de Chile: concesiones, obras públicas, inversión pública, ferrocarriles, Metro y puertos en mapas y gráficos con datos oficiales. Universidad de Concepción.">
+    <!-- Buscadores y vista previa al compartir (sitemap.xml; imagen: static/img/og-catlec.png) -->
+    <link rel="canonical" href="https://observatorioinfraestructuraylogistica.cl/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Observatorio de Infraestructura y Logística CATLEC">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:title" content="Observatorio de Infraestructura y Logística de Chile · CATLEC">
+    <meta property="og:description" content="Observatorio de infraestructura y logística de Chile: concesiones, obras públicas, inversión pública, ferrocarriles, Metro y puertos en mapas y gráficos con datos oficiales. Universidad de Concepción.">
+    <meta property="og:url" content="https://observatorioinfraestructuraylogistica.cl/">
+    <meta property="og:image" content="https://observatorioinfraestructuraylogistica.cl/static/img/og-catlec.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Observatorio de Infraestructura y Logística de Chile, CATLEC, Universidad de Concepción">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Datos estructurados (schema.org) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://observatorioinfraestructuraylogistica.cl/#organizacion",
+                "name": "Observatorio de Infraestructura y Logística CATLEC",
+                "alternateName": [
+                    "CATLEC",
+                    "Observatorio CATLEC"
+                ],
+                "url": "https://observatorioinfraestructuraylogistica.cl/",
+                "logo": "https://observatorioinfraestructuraylogistica.cl/logo/cropped-Logo-CATLEC-horizontal-sin-fondo-1.png",
+                "description": "Observatorio de datos de infraestructura, transporte y logística de Chile del Departamento de Ingeniería Industrial de la Facultad de Ingeniería de la Universidad de Concepción.",
+                "parentOrganization": {
+                    "@type": "CollegeOrUniversity",
+                    "name": "Universidad de Concepción",
+                    "url": "https://www.udec.cl/"
+                },
+                "funder": {
+                    "@type": "GovernmentOrganization",
+                    "name": "Agencia Nacional de Investigación y Desarrollo (ANID)",
+                    "url": "https://anid.cl/"
+                }
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://observatorioinfraestructuraylogistica.cl/#sitio",
+                "url": "https://observatorioinfraestructuraylogistica.cl/",
+                "name": "Observatorio de Infraestructura y Logística CATLEC",
+                "alternateName": [
+                    "CATLEC",
+                    "Observatorio CATLEC"
+                ],
+                "inLanguage": "es-CL",
+                "publisher": {
+                    "@id": "https://observatorioinfraestructuraylogistica.cl/#organizacion"
+                }
+            }
+        ]
+    }
+    </script>
     <link rel="icon" type="image/png" href="logo/favicon.png">
     <!-- Fuente monoespaciada para rótulos técnicos (cotas, cajetín, numeración de secciones) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +71,7 @@
     <link rel="shortcut icon" href="logo/favicon.ico">
     <!-- CSS: sistema de diseño global + addon del landing -->
     <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/landing_addons.css?v=20261106_ipi3">
+    <link rel="stylesheet" href="static/css/landing_addons.css?v=20261125_seo">
     <!-- MapLibre GL: mapa de referencia bajo los trazados de "Proyectos destacados" -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
     <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
@@ -75,8 +131,12 @@
                 <p class="lp-hero-kicker lp-reveal">Universidad de Concepción · Facultad de Ingeniería · Departamento de Ingeniería Industrial</p>
                 <h1 class="lp-hero-title lp-reveal">
                     Datos que mueven Chile
-                    <span class="lp-hero-subtitle">infraestructura, transporte y logística en un solo observatorio</span>
+                    <span class="lp-hero-subtitle">Observatorio de infraestructura, transporte y logística de Chile</span>
                 </h1>
+                <!-- Texto fijo en el HTML (no lo arma JS): es lo primero que leen los buscadores -->
+                <p class="lp-hero-lead lp-reveal">Reunimos datos oficiales de concesiones, obras públicas del MOP,
+                    inversión pública, ferrocarriles EFE, Metro de Santiago y puertos del Biobío, y los llevamos a
+                    mapas, líneas de tiempo y gráficos para leer cómo se construye el país.</p>
                 <div class="lp-hero-ctas lp-reveal">
                     <a href="#modulos" class="lp-btn lp-btn--primary">
                         Explorar los módulos <i data-lucide="arrow-down" class="icon-13"></i>

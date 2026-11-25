@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# Código y notas del proyecto, que GitHub Pages también publica: no son páginas del sitio
+Disallow: /scripts/
+Disallow: /worker/
+Disallow: /.agents/
+Disallow: /.claude/
+Disallow: /BASE_MOP.ipynb
+
+Sitemap: https://observatorioinfraestructuraylogistica.cl/sitemap.xml

@@ -58,6 +58,9 @@ CONCEPTOS = {
     'resultado_operacional': ('flujo', ['ProfitLossFromOperatingActivities']),
     'utilidad': ('flujo', ['ProfitLoss']),
     'flujo_operacional': ('flujo', ['CashFlowsFromUsedInOperatingActivities']),
+    'flujo_inversion': ('flujo', ['CashFlowsFromUsedInInvestingActivities']),
+    # Ojo: los intereses pagados van aquí o en operación, según la sociedad (NIC 7 permite ambas)
+    'flujo_financiamiento': ('flujo', ['CashFlowsFromUsedInFinancingActivities']),
     'activos': ('saldo', ['Assets']),
     'pasivos': ('saldo', ['Liabilities']),
     'patrimonio': ('saldo', ['Equity']),

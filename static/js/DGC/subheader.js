@@ -14,6 +14,9 @@ function setActiveSubheaderTab(activeId) {
     const btnFin = document.getElementById('btn-view-finanzas');
     if (btnFin) btnFin.classList.toggle('active', activeId === 'finanzas');
 
+    // Otra visualización (ej. "Línea de tiempo" desde la ficha): la ficha vuelve a su tamaño
+    if (activeId !== 'map' && typeof dgcFichaCompleta === 'function') dgcFichaCompleta(false);
+
     // Otra pestaña activa con Estados Financieros abierta: se cierra (todas las
     // show*View y las rutas al mapa pasan por aquí); al ir al mapa, restaura mapa y tabla.
     if (activeId !== 'finanzas' && appState.finanzasOpen && typeof hideFinanzasView === 'function') {

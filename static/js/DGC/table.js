@@ -49,6 +49,7 @@ function renderTable(contracts) {
 }
 
 function showTableListView() {
+    if (typeof dgcFichaCompleta === 'function') dgcFichaCompleta(false);
     // Celular: la ficha está sobre el mapa y la tabla nunca se ocultó
     if (typeof dgcFichaEnMapa === 'function' && dgcFichaEnMapa()) {
         dgcCerrarFichaMovil();

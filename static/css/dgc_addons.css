@@ -505,6 +505,130 @@
     cursor: default;
 }
 
+/* ─── Ficha ampliada (project-detail.js, dgcFichaCompleta) ─────────────────────
+   La ficha sale del panel derecho y cubre la grilla del dashboard (mapa, filtros,
+   KPI y Análisis); el header, el subheader de visualizaciones y el footer quedan.
+   En celular cubre el panel del mapa, donde ya vive la ficha. El contenido va en
+   una columna centrada de hasta 1040 px. */
+.dgc-btn-ficha-completa {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.5rem;
+}
+
+.dgc-btn-ficha-completa .dgc-fc-cerrar,
+.dgc-btn-ficha-completa .dgc-fc-texto {
+    display: none;
+}
+
+/* La grilla (.dashboard-grid, position: relative) y, en celular, el panel del mapa
+   son el contenedor: la ficha los cubre con position: absolute */
+body.dgc-ficha-completa #project-detail-view {
+    position: absolute;
+    inset: 0;
+    z-index: 1300;            /* sobre el mapa, sus controles y la pestaña de tablet (1201) */
+    width: auto;
+    height: auto;
+    background: #ffffff;      /* sólido: --bg-card es translúcido y dejaría ver el dashboard */
+    transform: none;          /* en celular la ficha es un panel que sube (.catlec-ficha-movil) */
+    transition: none;
+}
+
+/* En celular ocupa todo el panel del mapa, sin las esquinas del panel que sube */
+body.dgc-ficha-completa #project-detail-view.catlec-ficha-movil {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* El menú ☰ de visualizaciones (celular) se despliega sobre la ficha; la barra
+   de filtros de celular y la pestaña "Filtros y análisis" de tablet se ocultan */
+body.dgc-ficha-completa .view-subheader {
+    z-index: 1400;
+}
+
+body.dgc-ficha-completa .catlec-filter-bar,
+body.dgc-ficha-completa .catlec-panel-tab {
+    display: none;
+}
+
+body.dgc-ficha-completa #project-detail-view .detail-view-header {
+    padding: 0.5rem max(1rem, calc((100% - 1040px) / 2));
+}
+
+body.dgc-ficha-completa #detail-view-body {
+    padding: 0.75rem max(1rem, calc((100% - 1040px) / 2)) 2rem;
+}
+
+body.dgc-ficha-completa .dgc-fin-chart {
+    height: 240px;
+}
+
+body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-abrir {
+    display: none;
+}
+
+body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
+    display: inline-block;
+}
+
+/* El texto "Reducir ficha" solo cabe en pantallas anchas */
+@media (min-width: 769px) {
+    body.dgc-ficha-completa .dgc-btn-ficha-completa {
+        padding: 0.35rem 0.65rem;
+    }
+    body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-texto {
+        display: inline;
+    }
+}
+
+/* Pestañas de la ficha (General, Oferentes, Tarifas, Finanzas): reutiliza .dgc-seg y queda
+   fija arriba al bajar por la ficha */
+.dgc-ficha-tabs {
+    position: sticky;
+    top: -0.75rem;            /* el padding superior de .detail-view-body */
+    z-index: 3;
+    flex-shrink: 0;
+    box-shadow: 0 -0.75rem 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dgc-ficha-tabs .dgc-seg-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+.dgc-ficha-tab-badge {
+    min-width: 1.1rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: rgba(2, 132, 199, 0.12);
+    color: var(--primary);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-align: center;
+}
+
+.dgc-ficha-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;             /* el mismo de .detail-view-body */
+}
+
+.dgc-ficha-panel[hidden] {
+    display: none;
+}
+
+/* En pantallas muy angostas las pestañas quedan solo con texto */
+@media (max-width: 420px) {
+    .dgc-ficha-tabs .dgc-seg-btn svg {
+        display: none;
+    }
+    .dgc-ficha-tabs .dgc-seg-btn {
+        padding: 0.3rem 0.25rem;
+    }
+}
+
 .dgc-status-dot {
     width: 6px;
     height: 6px;
@@ -724,6 +848,25 @@
     color: var(--danger, #dc2626);
 }
 
+/* Fila de grupo ("Flujos de efectivo") dentro de la tabla */
+/* Filas de grupo (resultados del año, saldos al 31-dic, flujos del año): ocupan
+   toda la fila y, al desplazar los años, queda fijo su texto y no la celda */
+.dgc-fin-table tr.dgc-fin-grupo > th {
+    position: static;
+    box-shadow: none;
+    padding-top: 0.55rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.dgc-fin-table tr.dgc-fin-grupo > th > span {
+    position: sticky;
+    left: 0.4rem;
+}
+
 .dgc-fin-meta,
 .dgc-fin-note {
     margin: 0;
@@ -741,6 +884,127 @@
     color: var(--primary);
     font-weight: 600;
     text-decoration: underline;
+}
+
+/* ─── Tarifas de peaje de la ficha: static/js/DGC/tarifas.js ───────────────────
+   Reutiliza la tabla de estados financieros (scroll horizontal, primera columna
+   fija) con etiquetas largas de vehículo que bajan de línea. */
+.dgc-tar {
+    gap: 0.4rem;
+}
+
+.dgc-tar-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.dgc-tar-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dgc-tar-table th,
+.dgc-tar-table td {
+    padding: 0.28rem 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: right;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.dgc-tar-table tbody tr:last-child > * {
+    border-bottom: none;
+}
+
+.dgc-tar-table thead th {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #f9fafb;
+    white-space: normal;
+    vertical-align: bottom;
+    min-width: 3.6rem;
+}
+
+.dgc-tar-table thead th.dgc-tar-grupo {
+    text-align: center;
+    color: var(--text-secondary);
+    border-bottom-color: #e5e7eb;
+}
+
+.dgc-tar-table thead th.dgc-tar-grupo--vacio {
+    border-bottom: none;
+}
+
+.dgc-tar-table .dgc-tar-et {
+    text-align: left;
+}
+
+/* Primera etiqueta fija al desplazar en horizontal; si es la categoría de vehículo
+   (texto largo, única etiqueta) baja de línea */
+.dgc-tar-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #ffffff;   /* sólido, como en .dgc-fin-table */
+    box-shadow: 1px 0 0 var(--border-color);
+}
+
+.dgc-tar-table thead tr > :first-child {
+    background: #f9fafb;
+}
+
+.dgc-tar-table tbody th.dgc-tar-et {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.dgc-tar-table:not(.dgc-tar-table--varias) tbody th.dgc-tar-et {
+    white-space: normal;
+    min-width: 9rem;
+    max-width: 13rem;
+    line-height: 1.3;
+}
+
+.dgc-tar-table--varias td.dgc-tar-et {
+    color: var(--text-secondary);
+}
+
+.dgc-tar-table td.dgc-tar-nulo {
+    color: var(--text-muted);
+}
+
+/* Inicio de cada grupo de columnas (ej. Normal | Punta de cada plaza) */
+.dgc-tar-table .dgc-tar-ini {
+    border-left: 1px solid var(--border-color);
+}
+
+/* La fila de sección ocupa todo el ancho: se fija su texto, no la celda */
+.dgc-tar-table tr.dgc-tar-seccion > th {
+    position: static;
+    box-shadow: none;
+}
+
+.dgc-tar-table tr.dgc-tar-seccion > th > span {
+    position: sticky;
+    left: 0.4rem;
+}
+
+.dgc-tar-table tr.dgc-tar-seccion > th {
+    text-align: left;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--primary);
+    background: #eef2f7;
+}
+
+.dgc-tar .dgc-section-caption {
+    margin-top: 0.2rem;
 }
 
 /* ─── Visualización "Estados Financieros de las Concesionarias" (#finanzas) ──

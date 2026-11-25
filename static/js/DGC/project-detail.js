@@ -1,5 +1,92 @@
 // Vista de detalle de proyecto: navegación prev/next y render del panel completo
 
+// ─── Ficha ampliada ──────────────────────────────────────────────────────────
+// El botón de la cabecera de la ficha (#btn-detail-full) la saca del panel derecho
+// y la muestra sola sobre la grilla del dashboard (mapa, filtros, KPI, Análisis),
+// con el header, el subheader y el footer a la vista: clase body.dgc-ficha-completa
+// (estilos en dgc_addons.css). En celular cubre el panel del mapa. Se sale con el
+// mismo botón, con Escape, con "Volver a la Lista" o tocando una visualización del
+// subheader (también "Mapa").
+function dgcFichaCompletaActiva() {
+    return document.body.classList.contains('dgc-ficha-completa');
+}
+
+function dgcFichaCompleta(on) {
+    if (on === dgcFichaCompletaActiva()) return;
+    document.body.classList.toggle('dgc-ficha-completa', on);
+    const btn = document.getElementById('btn-detail-full');
+    if (btn) {
+        const txt = on ? 'Volver la ficha a su tamaño normal' : 'Ampliar la ficha';
+        btn.setAttribute('aria-pressed', on);
+        btn.title = txt;
+        btn.setAttribute('aria-label', txt);
+    }
+    // El gráfico y la tabla de Finanzas cambian de ancho
+    const fin = document.getElementById('dgc-ficha-panel-finanzas');
+    if (fin && !fin.hidden) requestAnimationFrame(dgcFinanzasAlMostrar);
+}
+
+function dgcSetupFichaCompleta() {
+    const btn = document.getElementById('btn-detail-full');
+    if (btn) btn.addEventListener('click', () => dgcFichaCompleta(!dgcFichaCompletaActiva()));
+    // Una visualización del subheader (o del menú ☰ de celular, que vive dentro) devuelve
+    // la ficha a su tamaño; "Mapa" no pasa por el cierre de setActiveSubheaderTab
+    const sub = document.querySelector('.view-subheader');
+    if (sub) {
+        sub.addEventListener('click', (e) => {
+            if (e.target.closest('.view-tab-btn')) dgcFichaCompleta(false);
+        }, true);
+    }
+    // Escape reduce la ficha antes que cerrarla (celular) u otra cosa;
+    // el visor de fotos, que va encima, atiende su propio Escape
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !dgcFichaCompletaActiva()) return;
+        if (document.querySelector('.catlec-photo-lightbox.open')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dgcFichaCompleta(false);
+        if (btn) btn.focus();
+    }, true);
+}
+
+// Pestaña abierta de la ficha (General, Oferentes, Tarifas, Finanzas). Se conserva al
+// pasar de una ficha a otra; si la nueva no la tiene (Tarifas), se abre General.
+let dgcFichaTab = 'general';
+
+function dgcMostrarTabFicha(id) {
+    const body = document.getElementById('detail-view-body');
+    if (!body) return;
+    const tabs = body.querySelector('.dgc-ficha-tabs');
+    if (!tabs || !tabs.querySelector(`[data-tab="${id}"]`)) return;
+    dgcFichaTab = id;
+    tabs.querySelectorAll('.dgc-seg-btn').forEach(b => {
+        const on = b.dataset.tab === id;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on);
+        b.tabIndex = on ? 0 : -1;
+    });
+    body.querySelectorAll('.dgc-ficha-panel').forEach(p => {
+        p.hidden = p.id !== `dgc-ficha-panel-${id}`;
+    });
+    // Si la barra quedó fija arriba (se había bajado en la ficha), el panel nuevo parte desde su inicio
+    const tope = tabs.offsetTop - body.offsetTop;
+    if (body.scrollTop > tope) body.scrollTop = tope;
+    if (id === 'finanzas') dgcFinanzasAlMostrar();
+}
+
+// Flechas izquierda/derecha, Inicio y Fin entre las pestañas (patrón ARIA de tabs)
+function dgcTabsTeclado(e) {
+    const btns = [...e.currentTarget.querySelectorAll('.dgc-seg-btn')];
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: btns.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    const b = btns[(j + btns.length) % btns.length];
+    b.focus();
+    dgcMostrarTabFicha(b.dataset.tab);
+}
+
 function updateDetailNavButtons(code) {
     if (!code) return;
     const cleanCode = code.toString().trim();
@@ -322,6 +409,26 @@ function renderProjectDetailBody(cleanCode, item) {
         ? `${formatUFComplete(invVal)} UF`
         : 'No informada';
 
+    // Pestañas de la ficha: cada sección en su panel. "Tarifas" solo existe para las
+    // concesiones con tabla de peajes (dgc_tarifas.js).
+    const tarifasHTML = dgcTarifasHTML(cleanCode, item);
+    const tabs = [
+        { id: 'general', label: 'General', icon: 'file-text' },
+        { id: 'oferentes', label: 'Oferentes', icon: 'users', badge: biddersList.length || '' },
+        tarifasHTML ? { id: 'tarifas', label: 'Tarifas', icon: 'coins' } : null,
+        { id: 'finanzas', label: 'Finanzas', icon: 'landmark' },
+    ].filter(Boolean);
+    const activeTab = tabs.some(t => t.id === dgcFichaTab) ? dgcFichaTab : 'general';
+    const tabBar = tabs.map(t => `
+        <button type="button" class="dgc-seg-btn${t.id === activeTab ? ' active' : ''}" role="tab"
+            id="dgc-ficha-tab-${t.id}" aria-controls="dgc-ficha-panel-${t.id}"
+            aria-selected="${t.id === activeTab}" tabindex="${t.id === activeTab ? 0 : -1}" data-tab="${t.id}">
+            <i data-lucide="${t.icon}"></i><span>${t.label}</span>${t.badge ? `<span class="dgc-ficha-tab-badge">${t.badge}</span>` : ''}
+        </button>`).join('');
+    const panel = (id, html) => `
+        <div class="dgc-ficha-panel" id="dgc-ficha-panel-${id}" role="tabpanel" aria-labelledby="dgc-ficha-tab-${id}"
+            ${id === activeTab ? '' : 'hidden'}>${html}</div>`;
+
     if (detailViewBody) {
         detailViewBody.innerHTML = `
             <div class="dgc-detail-head">
@@ -339,6 +446,9 @@ function renderProjectDetailBody(cleanCode, item) {
 
             ${relicitNavHTML}
 
+            <div class="dgc-seg dgc-ficha-tabs" role="tablist" aria-label="Secciones de la ficha">${tabBar}</div>
+
+            ${panel('general', `
             <div class="detail-section">
                 <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.35rem;">Descripción</h4>
                 <p class="detail-desc" style="font-size: 0.76rem; line-height: 1.45;">${(item && item['Descripción ']) || 'No se registra descripción en la base de datos.'}</p>
@@ -347,8 +457,6 @@ function renderProjectDetailBody(cleanCode, item) {
             ${photoHTML}
 
             ${streetViewHTML}
-
-            ${biddersHTML}
 
             <div class="detail-section">
                 <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.4rem;">Datos Contractuales</h4>
@@ -383,9 +491,13 @@ function renderProjectDetailBody(cleanCode, item) {
                     <span class="detail-label">Avance Obras:</span>
                     <span class="detail-value"><strong>${item ? formatProgress(item['% Avance obras físicas']) : 'N/A'}</strong></span>
                 </div>
-            </div>
+            </div>`)}
 
-            ${dgcFinanzasHTML(item, status)}
+            ${panel('oferentes', biddersHTML)}
+
+            ${tarifasHTML ? panel('tarifas', tarifasHTML) : ''}
+
+            ${panel('finanzas', dgcFinanzasHTML(item, status))}
 
             <div class="detail-actions" style="margin-top: 0.5rem; gap: 0.4rem;">
                 ${linkMap}
@@ -415,7 +527,17 @@ function renderProjectDetailBody(cleanCode, item) {
         CatlecPhotoViewer.setup(photoCarousel, photos, titleName);
     }
 
-    const relicitSeg = detailViewBody && detailViewBody.querySelector('.dgc-seg');
+    const fichaTabs = detailViewBody && detailViewBody.querySelector('.dgc-ficha-tabs');
+    if (fichaTabs) {
+        fichaTabs.addEventListener('click', (e) => {
+            const btn = e.target.closest('.dgc-seg-btn');
+            if (btn && !btn.classList.contains('active')) dgcMostrarTabFicha(btn.dataset.tab);
+        });
+        fichaTabs.addEventListener('keydown', dgcTabsTeclado);
+        if (activeTab === 'finanzas') dgcFinanzasAlMostrar();
+    }
+
+    const relicitSeg = detailViewBody && detailViewBody.querySelector('.dgc-relicit .dgc-seg');
     if (relicitSeg) {
         relicitSeg.addEventListener('click', (e) => {
             const btn = e.target.closest('.dgc-seg-btn');

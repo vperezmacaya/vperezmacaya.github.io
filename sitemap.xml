@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas del Observatorio CATLEC para los buscadores. Al agregar una página nueva, sumarla aquí
+     (y su <link rel="canonical"> con la misma dirección). Las visualizaciones (#finanzas, #carga...)
+     no son páginas aparte y no van. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/</loc><priority>1.0</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/acerca.html</loc><priority>0.6</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/DGC.html</loc><priority>0.8</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/MOP.html</loc><priority>0.8</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/SNI.html</loc><priority>0.8</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/EFE.html</loc><priority>0.8</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/Metro.html</loc><priority>0.8</priority></url>
+    <url><loc>https://observatorioinfraestructuraylogistica.cl/puertos.html</loc><priority>0.8</priority></url>
+</urlset>

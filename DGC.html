@@ -4,7 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CATLEC - Dirección General de Concesiones</title>
+    <title>Concesiones de obras públicas (DGC) · Observatorio CATLEC</title>
+    <meta name="description" content="Contratos de concesión de la Dirección General de Concesiones del MOP: mapa, licitaciones y oferentes, inversión, tarifas de peaje y estados financieros de las sociedades concesionarias (CMF).">
+    <!-- Buscadores y vista previa al compartir (sitemap.xml; imagen: static/img/og-catlec.png) -->
+    <link rel="canonical" href="https://observatorioinfraestructuraylogistica.cl/DGC.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Observatorio de Infraestructura y Logística CATLEC">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:title" content="Concesiones de obras públicas (DGC) · Observatorio CATLEC">
+    <meta property="og:description" content="Contratos de concesión de la Dirección General de Concesiones del MOP: mapa, licitaciones y oferentes, inversión, tarifas de peaje y estados financieros de las sociedades concesionarias (CMF).">
+    <meta property="og:url" content="https://observatorioinfraestructuraylogistica.cl/DGC.html">
+    <meta property="og:image" content="https://observatorioinfraestructuraylogistica.cl/static/img/og-catlec.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Observatorio de Infraestructura y Logística de Chile, CATLEC, Universidad de Concepción">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Datos estructurados (schema.org) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "Contratos de concesión de obras públicas de Chile (DGC)",
+        "description": "Contratos de concesión de la Dirección General de Concesiones del Ministerio de Obras Públicas de Chile: ubicación, sector, etapa, fechas, inversión, licitaciones y oferentes, tarifas de peaje y estados financieros de las sociedades concesionarias informados a la Comisión para el Mercado Financiero (CMF).",
+        "url": "https://observatorioinfraestructuraylogistica.cl/DGC.html",
+        "inLanguage": "es",
+        "isAccessibleForFree": true,
+        "keywords": [
+            "concesiones",
+            "Dirección General de Concesiones",
+            "MOP",
+            "autopistas",
+            "hospitales",
+            "aeropuertos",
+            "peajes",
+            "estados financieros",
+            "Chile"
+        ],
+        "spatialCoverage": {
+            "@type": "Place",
+            "name": "Chile"
+        },
+        "creator": {
+            "@type": "Organization",
+            "@id": "https://observatorioinfraestructuraylogistica.cl/#organizacion",
+            "name": "Observatorio de Infraestructura y Logística CATLEC",
+            "url": "https://observatorioinfraestructuraylogistica.cl/"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "@id": "https://observatorioinfraestructuraylogistica.cl/#organizacion",
+            "name": "Observatorio de Infraestructura y Logística CATLEC",
+            "url": "https://observatorioinfraestructuraylogistica.cl/"
+        }
+    }
+    </script>
     <link rel="icon" type="image/png" href="logo/favicon.png">
     <link rel="shortcut icon" href="logo/favicon.ico">
     <!-- MapLibre GL (mapa WebGL; utilidades comunes en static/js/common/map-gl.js) -->
@@ -12,7 +65,7 @@
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
     <!-- CSS Custom stylesheet -->
     <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/dgc_addons.css?v=20261120_sindeuda">
+    <link rel="stylesheet" href="static/css/dgc_addons.css?v=20261124_grupos">
     <!-- Chart.js for premium chart renders -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
     <!-- SheetJS for Client-Side Excel Export -->
@@ -20,7 +73,8 @@
     <!-- Datos estáticos pre-generados -->
     <script src="static/data/contracts_data.js?v=20261120_0938"></script>
     <script src="static/data/dgc_data.js?v=20260924_1"></script>
-    <script src="static/data/dgc_cmf.js?v=20261120_finanzas"></script>
+    <script src="static/data/dgc_cmf.js?v=20261124_1604"></script>
+    <script src="static/data/dgc_tarifas.js?v=20261124_1300"></script>
 </head>
 
 <body class="light-theme">
@@ -449,6 +503,14 @@
 
                             <div class="detail-nav-controls"
                                 style="display: flex; align-items: center; gap: 0.35rem; margin-left: auto;">
+                                <!-- Ficha ampliada (project-detail.js, dgcFichaCompleta) -->
+                                <button id="btn-detail-full" class="btn-reset dgc-btn-ficha-completa" type="button"
+                                    title="Ampliar la ficha" aria-label="Ampliar la ficha"
+                                    aria-pressed="false">
+                                    <i data-lucide="maximize-2" class="icon-13 dgc-fc-abrir"></i>
+                                    <i data-lucide="minimize-2" class="icon-13 dgc-fc-cerrar"></i>
+                                    <span class="dgc-fc-texto">Reducir ficha</span>
+                                </button>
                                 <button id="btn-detail-prev" class="btn-reset"
                                     style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" title="Concesión anterior">
                                     <i data-lucide="chevron-left" class="icon-13"></i> Anterior
@@ -1119,14 +1181,15 @@
     <script src="static/js/DGC/contracts_analysis.js?v=20261119_movil"></script>
     <script src="static/js/DGC/bidders.js?v=20261119_etiquetas"></script>
     <script src="static/js/DGC/filters.js?v=20261120_finanzas"></script>
-    <script src="static/js/DGC/subheader.js?v=20261120_finanzas"></script>
-    <script src="static/js/DGC/table.js?v=20261119_ficha"></script>
-    <script src="static/js/DGC/finanzas.js?v=20261120_cmf2015"></script>
+    <script src="static/js/DGC/subheader.js?v=20261124_fichaampliada"></script>
+    <script src="static/js/DGC/table.js?v=20261124_fichaampliada"></script>
+    <script src="static/js/DGC/finanzas.js?v=20261124_grupos"></script>
+    <script src="static/js/DGC/tarifas.js?v=20261124_1300"></script>
     <script src="static/js/DGC/finanzas-vista.js?v=20261120_sindeuda"></script>
-    <script src="static/js/DGC/project-detail.js?v=20261120_movil"></script>
+    <script src="static/js/DGC/project-detail.js?v=20261124_fichaampliada"></script>
     <script src="static/js/DGC/vista-movil.js?v=20261120_finanzas"></script>
-    <script src="static/js/DGC/export.js?v=20261120_eeff"></script>
-    <script src="static/js/DGC/ui.js?v=20261119_tablet"></script>
+    <script src="static/js/DGC/export.js?v=20261124_flujos"></script>
+    <script src="static/js/DGC/ui.js?v=20261124_fichaampliada"></script>
 
     <div id="timeline-tooltip" class="timeline-tooltip" style="display:none;"></div>
 
@@ -1478,6 +1541,16 @@
                                     de cada sociedad concesionaria, cruzados por su RUT; sección "Estados financieros"
                                     de la ficha).</span>
                             </li>
+                            <li style="line-height: 1.45;">
+                                Tablas "Peajes tarifas" de la Dirección General de Concesiones:
+                                <a href="https://concesiones.mop.gob.cl/peajes-y-porticos/" target="_blank" rel="noopener noreferrer"
+                                    style="color: #2563eb; font-weight: 600; text-decoration: underline; margin-left: 0.25rem; display: inline-flex; align-items: center; gap: 0.2rem;">
+                                    https://concesiones.mop.gob.cl/peajes-y-porticos/
+                                    <i data-lucide="external-link" class="icon-11"></i>
+                                </a>
+                                <span style="color: #64748b; margin-left: 0.25rem;">(tarifas del año de cada concesión
+                                    vial, transcritas del PDF vigente; sección "Tarifas de peaje" de la ficha).</span>
+                            </li>
                         </ol>
                     </div>
                 </div>
@@ -1687,6 +1760,12 @@
                                     Estado (subsidios, ingresos mínimos garantizados), parte de lo recibido queda como
                                     cuenta por cobrar y no como ingreso. Cada año suma las sociedades que informaron, que
                                     cambian de un año a otro.</li>
+                                <li><strong>Flujos de efectivo (pestaña "Finanzas" de cada ficha):</strong> totales de
+                                    operación, inversión y financiamiento del estado de flujos de efectivo, en millones de
+                                    pesos nominales: la caja que entró (+) o salió (−) en el año. No son comparables uno a
+                                    uno entre sociedades: cada una decide si los intereses pagados van en operación o en
+                                    financiamiento y, según el modelo del contrato, la construcción puede ir en operación
+                                    o en inversión.</li>
                             </ul>
                         </div>
 

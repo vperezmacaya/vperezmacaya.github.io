@@ -7,12 +7,20 @@
 const dgcFinTooltip = CatlecTooltip.create({ domId: 'dgc-fin-tooltip' });
 let dgcFinChartInstance = null;
 
+// Tres grupos: montos del año (estado de resultados), saldos al cierre (balance) y
+// totales del estado de flujos de efectivo (caja que entró (+) o salió (−) en el año)
 const DGC_FIN_FILAS = [
+    { grupo: 'Resultados del año' },
     { key: 'ingresos', label: 'Ingresos ordinarios' },
     { key: 'resultado_operacional', label: 'Resultado operacional' },
     { key: 'utilidad', label: 'Utilidad (pérdida)' },
+    { grupo: 'Saldos al 31 de diciembre' },
     { key: 'deuda_financiera', label: 'Deuda financiera' },
     { key: 'patrimonio', label: 'Patrimonio' },
+    { grupo: 'Flujos de efectivo del año' },
+    { key: 'flujo_operacional', label: 'Operación' },
+    { key: 'flujo_inversion', label: 'Inversión' },
+    { key: 'flujo_financiamiento', label: 'Financiamiento' },
 ];
 
 const DGC_FIN_SERIES = [
@@ -85,6 +93,9 @@ function dgcFinanzasHTML(item, status) {
         const anios = dgcFinAnios(soc);
         const head = anios.map(a => `<th>${a}</th>`).join('');
         const rows = DGC_FIN_FILAS.map(f => {
+            if (f.grupo) {
+                return `<tr class="dgc-fin-grupo"><th scope="rowgroup" colspan="${anios.length + 1}"><span>${f.grupo}</span></th></tr>`;
+            }
             const cells = anios.map(a => {
                 const v = soc.anios[a] ? soc.anios[a][f.key] : null;
                 return `<td class="${v != null && v < 0 ? 'dgc-fin-neg' : ''}">${dgcFinFormat(v)}</td>`;
@@ -107,7 +118,7 @@ function dgcFinanzasHTML(item, status) {
             <div class="dgc-fin-chart"><canvas id="dgc-fin-chart"></canvas></div>
             <div class="dgc-fin-table-wrap">
                 <table class="dgc-fin-table">
-                    <thead><tr><th scope="col">MM$ al 31-dic</th>${head}</tr></thead>
+                    <thead><tr><th scope="col">MM$</th>${head}</tr></thead>
                     <tbody>${rows}</tbody>
                 </table>
             </div>
@@ -119,9 +130,24 @@ function dgcFinanzasHTML(item, status) {
                 Cifras nominales de los estados financieros anuales presentados a la CMF. Los ingresos son contables:
                 según el contrato, parte de lo que paga el Estado (subsidios, ingresos mínimos garantizados) se registra
                 como cuenta por cobrar y no como ingreso. Deuda financiera: otros pasivos financieros corrientes y no corrientes.
+            </p>
+            <p class="dgc-fin-note">
+                Flujos de efectivo: caja que entró (+) o salió (−) en el año por la operación (peajes o pagos del Estado,
+                costos), la inversión (construcción u otros activos) y el financiamiento (préstamos, bonos, aportes y
+                dividendos). Su suma es la variación de la caja. Cada sociedad decide si los intereses pagados van en
+                operación o en financiamiento, y según el modelo del contrato la construcción puede ir en operación o
+                en inversión: compararlos entre concesionarias requiere cuidado.
             </p>`;
     }
     return `<div class="detail-section dgc-fin">${title}${body}</div>`;
+}
+
+// Al abrir la pestaña "Finanzas" de la ficha: con el panel oculto la tabla no tenía ancho
+// para desplazarse a los años recientes y el gráfico se dibujó sin tamaño.
+function dgcFinanzasAlMostrar() {
+    const wrap = document.querySelector('.dgc-fin-table-wrap');
+    if (wrap) wrap.scrollLeft = wrap.scrollWidth;
+    if (dgcFinChartInstance) dgcFinChartInstance.resize();
 }
 
 // Dibuja el gráfico después de insertar el HTML de dgcFinanzasHTML en la ficha.

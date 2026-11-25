@@ -29,6 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
         getMap: () => leafletMap
     });
 
+    dgcSetupFichaCompleta();
+
     if (btnBackToList) {
         btnBackToList.addEventListener('click', () => {
             showTableListView();

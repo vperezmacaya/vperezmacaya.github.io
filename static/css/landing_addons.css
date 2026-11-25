@@ -448,6 +448,15 @@ main,
     max-width: 17em;
 }
 
+/* Bajada bajo el titular: texto fijo del HTML para los buscadores (ver sitemap.xml) */
+.lp-hero-lead {
+    max-width: 36rem;
+    margin: 0;
+    font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+    line-height: 1.6;
+    color: var(--lp-slate);
+}
+
 .lp-hero-ctas {
     display: flex;
     flex-wrap: wrap;
