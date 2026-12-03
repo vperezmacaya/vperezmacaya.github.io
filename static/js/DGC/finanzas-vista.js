@@ -8,8 +8,8 @@
 //
 // Cifras en millones de UF, para poder sumar y comparar años: los flujos del
 // año (ingresos, resultado operacional, utilidad) se dividen por la UF promedio
-// de ese año y los saldos al 31-dic (deuda financiera) por la UF de ese día
-// (DGC_CMF.uf, del SII). Los datos vienen en MM$, así que MM$ / UF = millones de UF.
+// de ese año y los saldos al 31-dic por la UF de ese día (DGC_CMF.uf, del SII).
+// Los datos vienen en MM$, así que MM$ / UF = millones de UF.
 //
 // Reutiliza dgcFinRutCuerpo y el tooltip dgcFinTooltip de finanzas.js (la
 // sección de la ficha) y getSectorConfig / createOrUpdateChart de DGC/utils.js.
@@ -50,7 +50,7 @@ function dgcFvSociedades(lista) {
     return [...out.values()];
 }
 
-// Cifras de una sociedad en un año, en millones de UF (la deuda, para el KPI)
+// Cifras de una sociedad en un año, en millones de UF
 function dgcFvCifras(s, anio) {
     const a = s.soc.anios[anio];
     if (!a) return null;
@@ -58,7 +58,6 @@ function dgcFvCifras(s, anio) {
         ingresos: dgcFvEnUF(a.ingresos, anio, 'flujo'),
         operacional: dgcFvEnUF(a.resultado_operacional, anio, 'flujo'),
         utilidad: dgcFvEnUF(a.utilidad, anio, 'flujo'),
-        deuda: dgcFvEnUF(a.deuda_financiera, anio, 'saldo'),
     };
 }
 
@@ -78,8 +77,37 @@ function dgcFvCursor(evt, elements) {
     if (evt.native && evt.native.target) evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
 }
 
+// Última lista pedida mientras dgc_cmf.js se carga (dgcCargarDatos): al llegar se dibuja esa
+let dgcFvListaPendiente = null;
+
 function renderFinanzasVista(lista) {
-    if (!window.DGC_CMF || typeof Chart === 'undefined') return;
+    if (typeof Chart === 'undefined') return;
+    if (!window.DGC_CMF) {
+        const esperando = dgcFvListaPendiente !== null;
+        dgcFvListaPendiente = lista || [];
+        if (esperando) return;
+        dgcCargarDatos('cmf')
+            .then(() => {
+                const l = dgcFvListaPendiente;
+                dgcFvListaPendiente = null;
+                if (appState.finanzasOpen) renderFinanzasVista(l);
+            })
+            .catch(err => {
+                dgcFvListaPendiente = null;
+                console.error(err);
+                const nota = document.getElementById('fv-nota');
+                if (nota) {
+                    if (!nota.dataset.original) nota.dataset.original = nota.textContent;
+                    nota.textContent = 'No se pudieron cargar los estados financieros. Recarga la página para intentarlo de nuevo.';
+                }
+            });
+        return;
+    }
+    const nota = document.getElementById('fv-nota');
+    if (nota && nota.dataset.original) {   // se había avisado un error de carga
+        nota.textContent = nota.dataset.original;
+        delete nota.dataset.original;
+    }
     Chart.defaults.devicePixelRatio = Math.max(2.5, window.devicePixelRatio || 1);
     const anio = DGC_CMF.anio_fin;
     const socs = dgcFvSociedades(lista);
@@ -92,11 +120,9 @@ function renderFinanzasVista(lista) {
     const perdidas = conAnio.filter(s => s.c.utilidad != null && s.c.utilidad < 0).length;
     dgcFvSetText('kpi-fv-ingresos-label', `Ingresos ${anio}`);
     dgcFvSetText('kpi-fv-utilidad-label', `Utilidad ${anio}${perdidas ? ` · ${perdidas} con pérdida` : ''}`);
-    dgcFvSetText('kpi-fv-deuda-label', `Deuda financiera al 31-dic-${anio}`);
     dgcFvSetText('kpi-fv-sociedades-label', `Sociedades con EEFF ${anio}`);
     dgcFvSetText('kpi-fv-ingresos', conAnio.length ? `${dgcFvFmt(sum(conAnio, 'ingresos'))} MM UF` : '–');
     dgcFvSetText('kpi-fv-utilidad', conAnio.length ? `${dgcFvFmt(sum(conAnio, 'utilidad'))} MM UF` : '–');
-    dgcFvSetText('kpi-fv-deuda', conAnio.length ? `${dgcFvFmt(sum(conAnio, 'deuda'))} MM UF` : '–');
     dgcFvSetText('kpi-fv-sociedades', `${conAnio.length} de ${socs.length}`);
 
     // ── 1. Ingresos por sector y año (barras apiladas) + n.º de sociedades ──

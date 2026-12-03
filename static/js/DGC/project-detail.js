@@ -212,23 +212,43 @@ async function showProjectDetailView(code) {
 
 // Botones Anterior/Siguiente y contenido de la ficha (en el panel derecho o
 // sobre el mapa en celular)
+// Último código pedido: si se abre otra ficha mientras una espera sus datos, solo se dibuja la última
+let dgcFichaPedida = null;
+
+function dgcFichaCargando() {
+    if (!detailViewBody) return;
+    detailViewBody.innerHTML = `
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; color: var(--text-secondary); gap: 0.75rem; font-size: 0.8rem; text-align: center;">
+            <i data-lucide="loader-2" class="spin" style="width: 22px; height: 22px; color: var(--primary); animation: spin 1s linear infinite;"></i>
+            <span>Cargando detalle del proyecto...</span>
+        </div>
+    `;
+    detailViewBody.scrollTop = 0;
+    lucide.createIcons();
+}
+
 async function dgcRenderDetailContent(cleanCode) {
     updateDetailNavButtons(cleanCode);
+    dgcFichaPedida = cleanCode;
+
+    // Estados financieros y tarifas no van en la carga inicial (dgcCargarDatos, DGC/utils.js):
+    // casi siempre ya llegaron en segundo plano; si no, la ficha los espera. Si fallan, se dibuja
+    // igual (Finanzas avisa y sin tarifas no hay pestaña Tarifas).
+    if (!dgcDatosListos('cmf') || !dgcDatosListos('tarifas')) {
+        dgcFichaCargando();
+        try {
+            await dgcCargarDatos('cmf', 'tarifas');
+        } catch (err) {
+            console.error(err);
+        }
+        if (dgcFichaPedida !== cleanCode) return;
+    }
 
     let item = allLoadedContractsMap[cleanCode];
 
     // If detail is not cached or bidders missing, fetch on-demand from API
     if (!item || !item.bidders) {
-        if (detailViewBody) {
-            detailViewBody.innerHTML = `
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; color: var(--text-secondary); gap: 0.75rem; font-size: 0.8rem; text-align: center;">
-                    <i data-lucide="loader-2" class="spin" style="width: 22px; height: 22px; color: var(--primary); animation: spin 1s linear infinite;"></i>
-                    <span>Cargando detalle del proyecto...</span>
-                </div>
-            `;
-            detailViewBody.scrollTop = 0;
-            lucide.createIcons();
-        }
+        dgcFichaCargando();
         try {
             // VERSIÓN ESTÁTICA: buscar en datos pre-cargados
             const allData = (window.STATIC_DATA && window.STATIC_DATA.data) || [];
@@ -267,38 +287,6 @@ function renderProjectDetailBody(cleanCode, item) {
     const linkMOP = item && item['Link pagina web concesiones'] && item['Link pagina web concesiones'] !== 'SIN' && item['Link pagina web concesiones'] !== 'Sin informar'
         ? `<a href="${item['Link pagina web concesiones']}" target="_blank" class="btn-action-link" style="font-size: 0.72rem; padding: 0.3rem 0.6rem;"><i data-lucide="globe"></i> Web Concesiones</a>`
         : '';
-
-    // Street view iframe handling
-    let streetViewHTML = '';
-    let rawSvVal = item ? (item['streetview'] || item['StreetView'] || item['Streetview']) : '';
-    if (!rawSvVal && projectMetadata[cleanCode]) {
-        rawSvVal = projectMetadata[cleanCode].streetview || '';
-    }
-    let svUrl = rawSvVal ? String(rawSvVal).trim() : '';
-
-    if (svUrl.includes('<iframe') && svUrl.includes('src=')) {
-        const match = svUrl.match(/src=["']([^"']+)["']/);
-        if (match) svUrl = match[1];
-    }
-
-    // Muestra el iframe ÚNICAMENTE si existe una URL de Street View en la columna del Excel
-    if (svUrl && svUrl.startsWith('http')) {
-        streetViewHTML = `
-            <div class="detail-section" style="margin-top: 0.65rem;">
-                <div style="position: relative; width: 100%; height: 250px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-card);">
-                    <iframe
-                        src="${svUrl}"
-                        width="100%"
-                        height="250"
-                        style="border:0; display: block;"
-                        allowfullscreen=""
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                </div>
-            </div>
-        `;
-    }
 
     // Fotos de referencia (Fotos/DGC → WebP en static/img/fotos/DGC, cruce por código en el ETL).
     // Una concesión con varias infraestructuras trae una foto por cada una, con su
@@ -449,16 +437,15 @@ function renderProjectDetailBody(cleanCode, item) {
             <div class="dgc-seg dgc-ficha-tabs" role="tablist" aria-label="Secciones de la ficha">${tabBar}</div>
 
             ${panel('general', `
-            <div class="detail-section">
+            <div class="dgc-general${photoHTML ? ' dgc-general--con-media' : ''}">
+            <div class="detail-section dgc-general-desc">
                 <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.35rem;">Descripción</h4>
                 <p class="detail-desc" style="font-size: 0.76rem; line-height: 1.45;">${(item && item['Descripción ']) || 'No se registra descripción en la base de datos.'}</p>
             </div>
 
-            ${photoHTML}
+            ${photoHTML ? `<div class="dgc-general-media">${photoHTML}</div>` : ''}
 
-            ${streetViewHTML}
-
-            <div class="detail-section">
+            <div class="detail-section dgc-general-datos">
                 <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.4rem;">Datos Contractuales</h4>
                 <div class="detail-grid" style="grid-template-columns: 110px 1fr; gap: 0.3rem; font-size: 0.74rem;">
                     <span class="detail-label">Sociedad:</span>
@@ -491,6 +478,7 @@ function renderProjectDetailBody(cleanCode, item) {
                     <span class="detail-label">Avance Obras:</span>
                     <span class="detail-value"><strong>${item ? formatProgress(item['% Avance obras físicas']) : 'N/A'}</strong></span>
                 </div>
+            </div>
             </div>`)}
 
             ${panel('oferentes', biddersHTML)}

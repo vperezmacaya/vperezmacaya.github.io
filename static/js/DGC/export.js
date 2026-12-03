@@ -4,10 +4,18 @@
  * Exporta la base de datos de concesiones (completa o filtrada) a Excel (.xlsx)
  * con TODAS las columnas originales y datos estructurados de oferentes.
  */
-function exportDGCToExcel() {
+async function exportDGCToExcel() {
     if (typeof XLSX === 'undefined') {
         alert('La librería SheetJS (XLSX) no se encuentra disponible.');
         return;
+    }
+
+    // La hoja "Estados_Financieros" usa dgc_cmf.js, que se carga aparte (dgcCargarDatos)
+    try {
+        await dgcCargarDatos('cmf');
+    } catch (err) {
+        console.error(err);
+        alert('No se pudieron cargar los estados financieros: el Excel saldrá sin la hoja "Estados_Financieros".');
     }
 
     const contracts = (typeof currentFilteredContractsList !== 'undefined' && currentFilteredContractsList.length > 0)
@@ -193,11 +201,11 @@ function dgcExportEstadosFinancieros(wb, contracts) {
                 "Flujo Operacional (MM$)": c.flujo_operacional,
                 "Flujo de Inversión (MM$)": c.flujo_inversion,
                 "Flujo de Financiamiento (MM$)": c.flujo_financiamiento,
+                "Flujo Total (MM$)": c.flujo_total,
                 "Activos (MM$)": c.activos,
                 "Pasivos (MM$)": c.pasivos,
                 "Patrimonio (MM$)": c.patrimonio,
                 "Caja y Equivalentes (MM$)": c.caja,
-                "Deuda Financiera (MM$)": c.deuda_financiera,
                 "UF Promedio del Año ($)": uf.promedio != null ? uf.promedio : null,
                 "UF al 31-dic ($)": uf.cierre != null ? uf.cierre : null,
                 "XBRL de Origen (año)": c.archivo,
@@ -227,15 +235,15 @@ function dgcExportEstadosFinancieros(wb, contracts) {
     const notas = [
         ["Fuente", `Estados financieros anuales (al 31 de diciembre) que cada sociedad concesionaria presenta a la Comisión para el Mercado Financiero (CMF) en formato XBRL, de ${data.anio_ini} a ${data.anio_fin}. Generado el ${data.generado || ''}.`],
         ["Cruce", "Por el RUT de la sociedad concesionaria del contrato (columna \"Rut sociedad Concesionaria\" de la base DGC). Solo aparecen las concesiones cuya sociedad está inscrita en la CMF y tiene estados financieros en el periodo; si una sociedad tiene varios contratos, sus cifras se repiten en cada uno."],
-        ["Unidad", "Millones de pesos nominales de cada año (MM$), tal como los informa la sociedad. Para pasarlos a millones de UF: dividir los flujos (ingresos, resultados y flujos de efectivo) por la UF promedio del año y los saldos (activos, pasivos, patrimonio, caja, deuda) por la UF al 31-dic. Valores de la UF: Servicio de Impuestos Internos (SII)."],
+        ["Unidad", "Millones de pesos nominales de cada año (MM$), tal como los informa la sociedad. Para pasarlos a millones de UF: dividir los flujos (ingresos, resultados y flujos de efectivo) por la UF promedio del año y los saldos (activos, pasivos, patrimonio, caja) por la UF al 31-dic. Valores de la UF: Servicio de Impuestos Internos (SII)."],
         ["Estados", "Individuales o consolidados, los que presentó la sociedad (casi todas son individuales)."],
         ["Ingresos Ordinarios", "Concepto IFRS Revenue. Son contables: según el modelo del contrato (CINIIF 12), parte de lo que paga el Estado (subsidios, ingresos mínimos garantizados) se registra como cuenta por cobrar y no como ingreso."],
         ["Resultado Operacional", "ProfitLossFromOperatingActivities: ingresos menos costos de operación, mantención, amortización de la concesión y gastos de administración. Cada sociedad clasifica algunas partidas a su criterio."],
         ["Utilidad (Pérdida)", "ProfitLoss: resultado del año después de ingresos y costos financieros, reajustes de la deuda en UF e impuestos."],
         ["Flujo Operacional", "CashFlowsFromUsedInOperatingActivities: flujo de efectivo neto de las actividades de operación (cobros de peajes y pagos del Estado, menos costos, impuestos y, según la sociedad, intereses)."],
         ["Flujo de Inversión", "CashFlowsFromUsedInInvestingActivities: flujo de efectivo neto de las actividades de inversión (construcción de la obra u otros activos, inversiones financieras). Según el modelo del contrato (CINIIF 12), la construcción puede ir en operación en vez de inversión. Vacío si la sociedad no informó esa sección (suele ser porque no tuvo movimientos)."],
-        ["Flujo de Financiamiento", "CashFlowsFromUsedInFinancingActivities: flujo de efectivo neto de las actividades de financiación (préstamos y bonos obtenidos o pagados, aportes y devoluciones de capital, dividendos). Cada sociedad decide si los intereses pagados van aquí o en operación (NIC 7), así que no es del todo comparable entre sociedades. Operación + inversión + financiamiento = variación de la caja del año (más el efecto del tipo de cambio, si lo hay)."],
-        ["Deuda Financiera", "Otros pasivos financieros corrientes + no corrientes (OtherCurrentFinancialLiabilities + OtherNoncurrentFinancialLiabilities): bonos y préstamos. Vacía si la sociedad no informa esos conceptos."],
+        ["Flujo de Financiamiento", "CashFlowsFromUsedInFinancingActivities: flujo de efectivo neto de las actividades de financiación (préstamos y bonos obtenidos o pagados, aportes y devoluciones de capital, dividendos). Cada sociedad decide si los intereses pagados van aquí o en operación (NIC 7), así que no es del todo comparable entre sociedades. Operación + inversión + financiamiento = flujo total."],
+        ["Flujo Total", "IncreaseDecreaseInCashAndCashEquivalentsBeforeEffectOfExchangeRateChanges: incremento (disminución) neto de la caja antes del efecto del tipo de cambio, tal como lo informa la sociedad; es la suma de operación, inversión y financiamiento. En 3 XBRL de 2015 que no traen ese concepto ni el efecto del tipo de cambio, se usa IncreaseDecreaseInCashAndCashEquivalents (son iguales). Si una sección viene vacía con el flujo total informado, la sociedad la omitió (no tuvo movimientos): las secciones de flujo de un año salen todas del mismo XBRL."],
         ["XBRL de Origen", "Año del archivo XBRL del que salen las cifras: el del mismo año o, si no hay, la columna comparativa del archivo del año siguiente."],
         ["Celdas vacías", "La sociedad no informó ese concepto en su XBRL."]
     ].map(([campo, descripcion]) => ({ "Campo": campo, "Descripción": descripcion }));

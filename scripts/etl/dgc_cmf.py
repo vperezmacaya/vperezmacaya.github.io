@@ -61,12 +61,20 @@ CONCEPTOS = {
     'flujo_inversion': ('flujo', ['CashFlowsFromUsedInInvestingActivities']),
     # Ojo: los intereses pagados van aquí o en operación, según la sociedad (NIC 7 permite ambas)
     'flujo_financiamiento': ('flujo', ['CashFlowsFromUsedInFinancingActivities']),
+    # Flujo total: operación + inversión + financiamiento, tal como lo informa el XBRL (antes del efecto
+    # del tipo de cambio sobre la caja; ver CONCEPTOS_RESPALDO)
+    'flujo_total': ('flujo', ['IncreaseDecreaseInCashAndCashEquivalentsBeforeEffectOfExchangeRateChanges']),
     'activos': ('saldo', ['Assets']),
     'pasivos': ('saldo', ['Liabilities']),
     'patrimonio': ('saldo', ['Equity']),
     'caja': ('saldo', ['CashAndCashEquivalents']),
-    # Deuda financiera: otros pasivos financieros corrientes + no corrientes (bonos y préstamos).
-    'deuda_financiera': ('saldo', ['OtherCurrentFinancialLiabilities', 'OtherNoncurrentFinancialLiabilities']),
+}
+CAMPOS_FLUJOS = ('flujo_operacional', 'flujo_inversion', 'flujo_financiamiento', 'flujo_total')
+# Si un XBRL no trae el concepto de CONCEPTOS: {campo: (concepto de respaldo, concepto que no debe venir)}.
+# Flujo total: 3 de 762 XBRL (2015) traen solo la variación de la caja después del efecto del tipo de
+# cambio; si no informan ese efecto, las dos cifras son iguales y se usa la que traen.
+CONCEPTOS_RESPALDO = {
+    'flujo_total': ('IncreaseDecreaseInCashAndCashEquivalents', 'EffectOfExchangeRateChangesOnCashAndCashEquivalents'),
 }
 TEXTOS = {'auditor': 'NombreEmpresaAuditoriExterna', 'opinion': 'TipoOpinionEEFFDiciembre'}
 
@@ -84,7 +92,9 @@ def rut_cuerpo(rut):
 
 
 def sociedades_dgc():
-    """{rut_cuerpo: {'rut', 'nombre', 'codigos': [...]}} de contracts_data.js."""
+    """{rut_cuerpo: {'rut', 'nombre', 'codigos': [...], 'inicio': 'AAAA-MM-DD' | None}} de contracts_data.js.
+
+    'inicio' es la fecha de inicio más antigua entre los contratos de la sociedad."""
     text = open(CONTRACTS_JS, encoding='utf-8').read()
     rows = json.loads(text[text.index('{'):text.rindex('}') + 1])['data']
     out = {}
@@ -94,8 +104,12 @@ def sociedades_dgc():
         cuerpo = rut_cuerpo(rut)
         if not cuerpo:
             continue
-        s = out.setdefault(cuerpo, {'rut': str(rut).strip(), 'nombre': (r.get(k.get('Nombre sociedad concesionaria', '')) or '').strip(), 'codigos': []})
+        s = out.setdefault(cuerpo, {'rut': str(rut).strip(), 'nombre': (r.get(k.get('Nombre sociedad concesionaria', '')) or '').strip(),
+                                    'codigos': [], 'inicio': None})
         s['codigos'].append(r.get(k.get('Código proyecto', '')))
+        inicio = str(r.get(k.get('Fecha inicio del contrato de concesión', '')) or '')
+        if re.match(r'^\d{4}-\d{2}-\d{2}$', inicio) and (not s['inicio'] or inicio < s['inicio']):
+            s['inicio'] = inicio
     return out
 
 
@@ -117,7 +131,11 @@ def bajar_entidades():
     out = {}
     for tipo in ('RVEMI', 'RGEIN'):
         for vig in ('VI', 'NV'):
-            h = _get(CMF_LISTADO.format(tipo=tipo, vig=vig)).decode('latin-1')
+            crudo = _get(CMF_LISTADO.format(tipo=tipo, vig=vig))
+            try:
+                h = crudo.decode('utf-8')   # la página viene en UTF-8 (leída como latin-1 salía "COMPAÃ\x91IA")
+            except UnicodeDecodeError:
+                h = crudo.decode('latin-1')
             for m in re.finditer(r'rut=(\d+)[^"]*"[^>]*>([^<]+)<', h):
                 # cada entidad trae dos enlaces (RUT y razón social): se guardan ambos y nombre_entidad elige
                 fila = [tipo, vig, html.unescape(m.group(2)).strip()]
@@ -132,10 +150,21 @@ def bajar_entidades():
     return out
 
 
+def reparar_utf8(texto):
+    """'RED BIOBÃ\\x8dO' → 'RED BIOBÍO': texto UTF-8 que se leyó como latin-1 (caché anterior a la corrección)."""
+    if not re.search('[ÂÃ]', texto or ''):
+        return texto
+    try:
+        return texto.encode('latin-1').decode('utf-8')
+    except UnicodeError:
+        return texto
+
+
 def leer_entidades():
     if not os.path.exists(ENTIDADES_JSON):
         return {}
-    return json.load(open(ENTIDADES_JSON, encoding='utf-8'))['entidades']
+    ent = json.load(open(ENTIDADES_JSON, encoding='utf-8'))['entidades']
+    return {rut: [[t, v, reparar_utf8(n)] for t, v, n in filas] for rut, filas in ent.items()}
 
 
 def registro_preferido(filas):
@@ -225,7 +254,7 @@ def leer_uf():
 def bajar_uf():
     """UF de cada año de ANIO_INI a ANIO_FIN desde las tablas del SII → _uf.json:
     {año: {promedio, cierre, dias}}: promedio de los valores diarios (para llevar a UF las cifras
-    del año, como ingresos) y valor al 31 de diciembre (para los saldos, como deuda y patrimonio).
+    del año, como ingresos) y valor al 31 de diciembre (para los saldos, como activos y patrimonio).
     Un año cerrado no cambia, así que solo se baja si falta o le faltaba el 31 de diciembre."""
     uf = leer_uf()
     for anio in range(ANIO_INI, ANIO_FIN + 1):
@@ -309,7 +338,7 @@ def leer_xbrl(path):
         if _local(u.tag) == 'unit':
             medida = next((m.text or '' for m in u.iter() if _local(m.tag) == 'measure'), '')
             unidades[u.get('id')] = medida.split(':')[-1].strip().upper()
-    buscados = {n for _, ns in CONCEPTOS.values() for n in ns}
+    buscados = {n for _, ns in CONCEPTOS.values() for n in ns} | {n for par in CONCEPTOS_RESPALDO.values() for n in par}
     out = {'moneda': None, 'flujo': {}, 'saldo': {}, 'textos': {}}
     for e in root:
         nom = _local(e.tag)
@@ -357,6 +386,10 @@ def cifras_del_anio(x, anio):
     for campo, (clase, nombres) in CONCEPTOS.items():
         datos = x[clase].get(anio, {})
         vals = [datos[n] for n in nombres if n in datos]
+        if not vals and campo in CONCEPTOS_RESPALDO:
+            respaldo, excluye = CONCEPTOS_RESPALDO[campo]
+            if respaldo in datos and excluye not in datos:
+                vals = [datos[respaldo]]
         res[campo] = round(sum(vals) / 1e6, 1) if vals else None
     return res
 
@@ -368,7 +401,7 @@ def escribir():
     if not entidades:
         raise RuntimeError(f'No está {ENTIDADES_JSON}: correr actualizar_dgc.py sin --sin-descargas una vez')
     dgc = sociedades_dgc()
-    sociedades, sin_cmf = {}, []
+    sociedades, sin_cmf, omitidos = {}, [], []
     for rut, s in sorted(dgc.items()):
         if rut not in entidades:
             sin_cmf.append(f"{s['rut']} ({', '.join(c for c in s['codigos'] if c)})")
@@ -393,10 +426,32 @@ def escribir():
             fuente = anio if propio else anio + 1
             if siguiente:
                 c2 = cifras_del_anio(siguiente[1], anio)
+                # El estado de flujos sale entero de un solo archivo: si el propio lo trae (flujo total),
+                # una sección que omite (sin movimientos) no se completa con la columna comparativa del
+                # siguiente, que puede venir reexpresada y no sumaría con el total del propio.
+                flujos_propios = c.get('flujo_total') is not None
+                completados = []
                 for k, v in c.items():
-                    if v is None and c2[k] is not None:
+                    if v is None and c2[k] is not None and not (flujos_propios and k in CAMPOS_FLUJOS):
                         c[k] = c2[k]
+                        completados.append(k)
+                if propio and completados:
+                    c['de_siguiente'] = completados   # cifras que no trae el XBRL del año (la ficha lo dice en el pie)
             if all(v is None for v in c.values()):
+                continue
+            # Años en que la sociedad aún no existía. El primer XBRL de una sociedad nueva trae una columna
+            # comparativa del año anterior vacía o en cero, que no es un año real:
+            # 1) se omite todo año anterior al año de inicio de su primer contrato (fecha de DGC.xlsx);
+            # 2) en el año de inicio, se omite si no hay XBRL propio y los activos al 31-dic son 0 o faltan
+            #    (contrato iniciado a fin de año, con la sociedad constituida el año siguiente).
+            if s['inicio'] and anio < int(s['inicio'][:4]):
+                if c.get('activos'):
+                    print(f"[AVISO] {rut}: {anio} tiene activos ({c['activos']} MM) pero es anterior al inicio del contrato "
+                          f"({s['inicio']}); se omite: revisar la fecha de inicio en DGC.xlsx")
+                omitidos.append(f'{rut} {anio}')
+                continue
+            if not propio and not c.get('activos'):
+                omitidos.append(f'{rut} {anio}')
                 continue
             c['archivo'] = fuente
             c['tipo'] = (propio or siguiente)[0]
@@ -425,6 +480,9 @@ def escribir():
           f'RUT que no figuran en la CMF: {len(sin_cmf)}')
     for x in sin_cmf:
         print(f'  sin registro en la CMF: {x}')
+    if omitidos:
+        print(f'Años omitidos porque la sociedad aún no existía (columna comparativa vacía del primer XBRL): '
+              f'{len(omitidos)} ({", ".join(omitidos)})')
     pend = pendientes(entidades, solo_faltantes=True)
     if pend:
         print(f'[AVISO] {len(pend)} (sociedad, año) sin pedir o con error a la CMF: volver a correr actualizar_dgc.py '

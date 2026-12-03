@@ -559,10 +559,6 @@ body.dgc-ficha-completa #detail-view-body {
     padding: 0.75rem max(1rem, calc((100% - 1040px) / 2)) 2rem;
 }
 
-body.dgc-ficha-completa .dgc-fin-chart {
-    height: 240px;
-}
-
 body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-abrir {
     display: none;
 }
@@ -617,6 +613,37 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 
 .dgc-ficha-panel[hidden] {
     display: none;
+}
+
+/* Pestaña General: descripción, foto (.dgc-general-media) y datos
+   contractuales, uno bajo otro como el resto de la ficha */
+.dgc-general,
+.dgc-general-media {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+/* Ficha ampliada en pantallas anchas: la descripción en una fila y debajo, en dos columnas,
+   los datos contractuales y la imagen (si no hay imagen, los datos usan todo el ancho) */
+@media (min-width: 769px) {
+    body.dgc-ficha-completa .dgc-general--con-media {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "desc  desc"
+            "datos media";
+        column-gap: 1.25rem;
+        row-gap: 0.75rem;
+        align-items: start;
+    }
+    body.dgc-ficha-completa .dgc-general--con-media .dgc-general-desc { grid-area: desc; }
+    body.dgc-ficha-completa .dgc-general--con-media .dgc-general-datos { grid-area: datos; }
+    body.dgc-ficha-completa .dgc-general--con-media .dgc-general-media { grid-area: media; }
+    body.dgc-ficha-completa .dgc-general-media .catlec-photo-carousel {
+        height: 280px;
+    }
 }
 
 /* En pantallas muy angostas las pestañas quedan solo con texto */
@@ -758,14 +785,7 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     gap: 0.4rem;
 }
 
-.dgc-fin-chart-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
+/* Micro-leyenda (la usa la vista "Estados Financieros de las Concesionarias") */
 .dgc-fin-legend {
     display: flex;
     align-items: center;
@@ -788,10 +808,16 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     display: inline-block;
 }
 
-.dgc-fin-chart {
-    position: relative;
-    height: 150px;
-    min-height: 0;
+/* Selector MM$ nominales / millones de UF sobre la tabla (reutiliza .dgc-seg) */
+.dgc-fin-unidad {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.dgc-fin-unidad .dgc-seg-btn {
+    flex: 0 0 auto;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.55rem;
 }
 
 .dgc-fin-table-wrap {
@@ -846,6 +872,13 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 
 .dgc-fin-table td.dgc-fin-neg {
     color: var(--danger, #dc2626);
+}
+
+/* Fila de total (flujo total = operación + inversión + financiamiento) */
+.dgc-fin-table tr.dgc-fin-total > th,
+.dgc-fin-table tr.dgc-fin-total > td {
+    font-weight: 700;
+    border-top: 1px solid var(--text-muted);
 }
 
 /* Fila de grupo ("Flujos de efectivo") dentro de la tabla */
@@ -1012,7 +1045,7 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
    Oferentes (filtros a la izquierda; mapa y tabla ocultos): KPI arriba y una
    grilla de 3 columnas con la evolución (2 columnas), el ranking (a todo el
    alto) y, abajo, el margen por sector (2 columnas). La leyenda
-   reutiliza .dgc-fin-legend* de la sección de la ficha. */
+   usa .dgc-fin-legend* (sección de la ficha, más arriba). */
 #finanzas-full-panel {
     grid-column: 2 / -1;
     height: 100%;
@@ -1039,7 +1072,7 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 
 .dgc-fv-kpis {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.4rem;
     flex-shrink: 0;
 }

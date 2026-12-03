@@ -4,28 +4,26 @@
 // los XBRL anuales que cada sociedad concesionaria presenta a la CMF. Se cruza por el RUT
 // de la sociedad que trae contracts_data.js.
 
+// Tooltip de los gráficos de la vista "Estados Financieros de las Concesionarias" (finanzas-vista.js)
 const dgcFinTooltip = CatlecTooltip.create({ domId: 'dgc-fin-tooltip' });
-let dgcFinChartInstance = null;
 
 // Tres grupos: montos del año (estado de resultados), saldos al cierre (balance) y
-// totales del estado de flujos de efectivo (caja que entró (+) o salió (−) en el año)
+// totales del estado de flujos de efectivo (caja que entró (+) o salió (−) en el año).
+// saldo: true → en millones de UF se divide por la UF del 31-dic; el resto, por la UF promedio del año.
 const DGC_FIN_FILAS = [
-    { grupo: 'Resultados del año' },
+    { grupo: 'Estado de Resultados' },
     { key: 'ingresos', label: 'Ingresos ordinarios' },
     { key: 'resultado_operacional', label: 'Resultado operacional' },
     { key: 'utilidad', label: 'Utilidad (pérdida)' },
-    { grupo: 'Saldos al 31 de diciembre' },
-    { key: 'deuda_financiera', label: 'Deuda financiera' },
-    { key: 'patrimonio', label: 'Patrimonio' },
-    { grupo: 'Flujos de efectivo del año' },
+    { grupo: 'Balance al 31 de dic.' },
+    { key: 'activos', label: 'Activos', saldo: true },
+    { key: 'pasivos', label: 'Pasivos', saldo: true },
+    { key: 'patrimonio', label: 'Patrimonio', saldo: true },
+    { grupo: 'Flujos de efectivo' },
     { key: 'flujo_operacional', label: 'Operación' },
     { key: 'flujo_inversion', label: 'Inversión' },
     { key: 'flujo_financiamiento', label: 'Financiamiento' },
-];
-
-const DGC_FIN_SERIES = [
-    { key: 'ingresos', label: 'Ingresos', color: '#0284c7', fill: 'rgba(2, 132, 199, 0.8)' },
-    { key: 'utilidad', label: 'Utilidad', color: '#6366f1', fill: 'rgba(99, 102, 241, 0.8)' },
+    { key: 'flujo_total', label: 'Flujo total', total: true },
 ];
 
 // '78.159.936-0' → '78159936' (mismo criterio que rut_cuerpo de dgc_cmf.py)
@@ -40,6 +38,60 @@ function dgcFinRutCuerpo(rut) {
 function dgcFinFormat(v) {
     if (v == null || isNaN(v)) return '–';
     return Math.round(v).toLocaleString('es-CL');
+}
+
+// Unidad de la tabla de la ficha: 'clp' (MM$ nominales, como vienen de la CMF) o 'uf' (millones de UF).
+// Se mantiene al pasar de una ficha a otra.
+let dgcFinUnidad = 'clp';
+
+// Millones de UF con decimales según el tamaño (1.234 · 11,2 · 1,18 · 0,008): bajo 1 lleva 3 decimales
+// para que un flujo de unos cientos de MM$ (pocos miles de UF) no quede en 0,01
+function dgcFinFormatUF(v) {
+    if (v == null || isNaN(v)) return '–';
+    const abs = Math.abs(v);
+    const dec = abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : 3;
+    return v.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+// Valor de una fila y año en la unidad pedida. MM$ / UF = millones de UF; UF del SII (DGC_CMF.uf):
+// promedio del año para resultados y flujos, valor al 31-dic para el balance (mismo criterio que dgcFvEnUF).
+function dgcFinValor(soc, anio, fila, unidad) {
+    const v = soc.anios[anio] ? soc.anios[anio][fila.key] : null;
+    if (v == null || unidad !== 'uf') return v;
+    const uf = window.DGC_CMF.uf && window.DGC_CMF.uf[anio];
+    const valor = uf && (fila.saldo ? uf.cierre : uf.promedio);
+    return valor ? v / valor : null;
+}
+
+// Solo se ofrece UF si la sociedad informa en pesos y hay UF para todos sus años
+function dgcFinAdmiteUF(soc, anios) {
+    const uf = window.DGC_CMF.uf || {};
+    return (!soc.moneda || soc.moneda === 'CLP') && anios.every(a => uf[a] && uf[a].promedio && uf[a].cierre);
+}
+
+// thead + tbody de la tabla en la unidad pedida
+function dgcFinTablaHTML(soc, anios, unidad) {
+    const fmt = unidad === 'uf' ? dgcFinFormatUF : dgcFinFormat;
+    const esquina = unidad === 'uf' ? 'MM UF'
+        : (soc.moneda && soc.moneda !== 'CLP' ? `MM ${soc.moneda}` : 'MM$');   // "MM USD" si informa en otra moneda
+    const rows = DGC_FIN_FILAS.map(f => {
+        if (f.grupo) {
+            return `<tr class="dgc-fin-grupo"><th scope="rowgroup" colspan="${anios.length + 1}"><span>${f.grupo}</span></th></tr>`;
+        }
+        const cells = anios.map(a => {
+            const v = dgcFinValor(soc, a, f, unidad);
+            return `<td class="${v != null && v < 0 ? 'dgc-fin-neg' : ''}">${fmt(v)}</td>`;
+        }).join('');
+        return `<tr${f.total ? ' class="dgc-fin-total"' : ''}><th scope="row">${f.label}</th>${cells}</tr>`;
+    }).join('');
+    return `<thead><tr><th scope="col">${esquina}</th>${anios.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
+}
+
+// Primera frase del pie según la unidad (la fuente de la UF va al final del pie)
+function dgcFinNotaUnidad(unidad) {
+    return unidad === 'uf'
+        ? 'Millones de UF: cifras de los estados financieros anuales presentados a la CMF divididas por la UF (promedio del año para resultados y flujos; 31 de diciembre para el balance).'
+        : 'Cifras nominales de los estados financieros anuales presentados a la CMF.';
 }
 
 function dgcFinNotice(icon, text) {
@@ -67,13 +119,58 @@ function dgcFinAnios(soc) {
     return out;
 }
 
+// ' Años 2016–2018 y 2021: estados consolidados (...).' si algún año viene de estados consolidados
+// (dgc_cmf.py usa los individuales y, si no hay, los consolidados); '' si todos son individuales.
+function dgcFinNotaConsolidados(soc) {
+    const anios = Object.keys(soc.anios).map(Number).filter(a => soc.anios[a].tipo === 'C').sort((a, b) => a - b);
+    if (!anios.length) return '';
+    const tramos = [];
+    anios.forEach(a => {
+        const t = tramos[tramos.length - 1];
+        if (t && a === t[1] + 1) t[1] = a; else tramos.push([a, a]);
+    });
+    const textos = tramos.map(([i, f]) => (i === f ? `${i}` : `${i}–${f}`));
+    const lista = textos.length > 1 ? `${textos.slice(0, -1).join(', ')} y ${textos[textos.length - 1]}` : textos[0];
+    return ` ${anios.length > 1 ? 'Años' : 'Año'} ${lista}: estados consolidados (incluyen a las filiales de la sociedad).`;
+}
+
+// 'A', 'A y B', 'A, B y C'
+function dgcFinLista(items) {
+    return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}` : (items[0] || '');
+}
+
+// Origen de las cifras: cada año sale de los estados de ese año (dgc_cmf.py). Excepciones: años sin
+// XBRL propio (archivo = año + 1) y cifras que el XBRL del año no trae (de_siguiente), tomadas de la
+// columna comparativa de los estados del año siguiente. Solo se nombran las cifras que muestra la tabla.
+function dgcFinNotaOrigen(soc) {
+    const etiquetas = {
+        ingresos: 'los ingresos ordinarios', resultado_operacional: 'el resultado operacional', utilidad: 'la utilidad',
+        activos: 'los activos', pasivos: 'los pasivos', patrimonio: 'el patrimonio',
+        flujo_operacional: 'el flujo de operación', flujo_inversion: 'el flujo de inversión',
+        flujo_financiamiento: 'el flujo de financiamiento', flujo_total: 'el flujo total',
+    };   // solo las cifras de DGC_FIN_FILAS (la caja no está en la tabla)
+    const partes = [];
+    Object.keys(soc.anios).map(Number).sort((a, b) => a - b).forEach(a => {
+        const d = soc.anios[a];
+        if (d.archivo !== a) { partes.push(`${a}`); return; }
+        const campos = (d.de_siguiente || []).filter(k => etiquetas[k]).map(k => etiquetas[k]);
+        if (campos.length) partes.push(`${dgcFinLista(campos)} de ${a}`);
+    });
+    const base = ' Las cifras de cada año provienen de los estados financieros de ese año';
+    if (!partes.length) return `${base}.`;
+    return `${base}, salvo ${dgcFinLista(partes)}, que ${partes.length > 1 ? 'vienen' : 'viene'} de la columna comparativa de los estados del año siguiente.`;
+}
+
 function dgcFinanzasHTML(item, status) {
     const data = window.DGC_CMF;
     const title = `
         <h4 class="detail-title dgc-bidders-title">
             <span><i data-lucide="landmark" class="icon-14 icon-color-primary"></i>Estados financieros (CMF)</span>
         </h4>`;
-    if (!data) return '';
+    // dgc_cmf.js se carga aparte (dgcCargarDatos): si no llegó, se avisa en vez de dejar la pestaña vacía
+    if (!data) {
+        return `<div class="detail-section dgc-fin">${title}${dgcFinNotice('wifi-off', 'No se pudieron cargar los estados financieros. Vuelve a abrir la ficha o recarga la página para intentarlo de nuevo.')}</div>`;
+    }
 
     const rut = item && item['Rut sociedad Concesionaria'];
     const cuerpo = dgcFinRutCuerpo(rut);
@@ -91,120 +188,64 @@ function dgcFinanzasHTML(item, status) {
         body = dgcFinNotice('info', `La sociedad figura en la CMF (${soc.registro}${soc.vigente ? '' : ', inscripción cancelada'}), pero no tiene estados financieros anuales en formato XBRL entre ${rango}. <a href="${soc.url}" target="_blank" rel="noopener noreferrer">Ver en la CMF</a>.`);
     } else {
         const anios = dgcFinAnios(soc);
-        const head = anios.map(a => `<th>${a}</th>`).join('');
-        const rows = DGC_FIN_FILAS.map(f => {
-            if (f.grupo) {
-                return `<tr class="dgc-fin-grupo"><th scope="rowgroup" colspan="${anios.length + 1}"><span>${f.grupo}</span></th></tr>`;
-            }
-            const cells = anios.map(a => {
-                const v = soc.anios[a] ? soc.anios[a][f.key] : null;
-                return `<td class="${v != null && v < 0 ? 'dgc-fin-neg' : ''}">${dgcFinFormat(v)}</td>`;
-            }).join('');
-            return `<tr><th scope="row">${f.label}</th>${cells}</tr>`;
-        }).join('');
-        const moneda = soc.moneda && soc.moneda !== 'CLP' ? `millones de ${soc.moneda}` : 'millones de pesos';
-        const legend = DGC_FIN_SERIES.map(s => `
-            <span class="dgc-fin-legend-item" style="color: ${s.color};">
-                <span class="dgc-fin-legend-swatch" style="background: ${s.color};"></span>${s.label}
-            </span>`).join('');
-        const auditor = soc.auditor
-            ? `Auditor ${soc.anio_auditoria}: ${soc.auditor}${soc.opinion ? ` (opinión ${soc.opinion.toLowerCase()})` : ''}.`
-            : '';
-        body = `
-            <div class="dgc-fin-chart-head">
-                <span class="dgc-section-caption">Ingresos y utilidad (${moneda})</span>
-                <div class="dgc-fin-legend">${legend}</div>
-            </div>
-            <div class="dgc-fin-chart"><canvas id="dgc-fin-chart"></canvas></div>
+        const admiteUF = dgcFinAdmiteUF(soc, anios);
+        const unidad = admiteUF ? dgcFinUnidad : 'clp';
+        const boton = (u, texto) =>
+            `<button type="button" class="dgc-seg-btn${u === unidad ? ' active' : ''}" data-fin-unidad="${u}" aria-pressed="${u === unidad}">${texto}</button>`;
+        const selector = admiteUF ? `
+            <div class="dgc-fin-unidad">
+                <div class="dgc-seg" role="group" aria-label="Unidad de las cifras">
+                    ${boton('clp', 'MM$ nominales')}${boton('uf', 'Millones de UF')}
+                </div>
+            </div>` : '';
+        body = `${selector}
             <div class="dgc-fin-table-wrap">
-                <table class="dgc-fin-table">
-                    <thead><tr><th scope="col">MM$</th>${head}</tr></thead>
-                    <tbody>${rows}</tbody>
-                </table>
+                <table class="dgc-fin-table">${dgcFinTablaHTML(soc, anios, unidad)}</table>
             </div>
             <p class="dgc-fin-meta">
-                ${soc.nombre} · RUT ${soc.rut} · ${soc.registro}${soc.vigente ? '' : ' (inscripción cancelada)'}. ${auditor}
+                ${soc.nombre} · RUT ${soc.rut} · ${soc.registro}${soc.vigente ? '' : ' (inscripción cancelada)'}.
                 <a href="${soc.url}" target="_blank" rel="noopener noreferrer">Ver en la CMF</a>
             </p>
             <p class="dgc-fin-note">
-                Cifras nominales de los estados financieros anuales presentados a la CMF. Los ingresos son contables:
-                según el contrato, parte de lo que paga el Estado (subsidios, ingresos mínimos garantizados) se registra
-                como cuenta por cobrar y no como ingreso. Deuda financiera: otros pasivos financieros corrientes y no corrientes.
-            </p>
-            <p class="dgc-fin-note">
-                Flujos de efectivo: caja que entró (+) o salió (−) en el año por la operación (peajes o pagos del Estado,
-                costos), la inversión (construcción u otros activos) y el financiamiento (préstamos, bonos, aportes y
-                dividendos). Su suma es la variación de la caja. Cada sociedad decide si los intereses pagados van en
-                operación o en financiamiento, y según el modelo del contrato la construcción puede ir en operación o
-                en inversión: compararlos entre concesionarias requiere cuidado.
+                <span class="dgc-fin-nota-unidad">${dgcFinNotaUnidad(unidad)}</span>${dgcFinNotaOrigen(soc)}${dgcFinNotaConsolidados(soc)}${admiteUF ? ' Valores de la UF: Servicio de Impuestos Internos (SII).' : ''}
             </p>`;
     }
     return `<div class="detail-section dgc-fin">${title}${body}</div>`;
 }
 
-// Al abrir la pestaña "Finanzas" de la ficha: con el panel oculto la tabla no tenía ancho
-// para desplazarse a los años recientes y el gráfico se dibujó sin tamaño.
-function dgcFinanzasAlMostrar() {
+// Si los años no caben, la tabla parte mostrando los más recientes (se desliza hacia los anteriores).
+function dgcFinScrollRecientes() {
     const wrap = document.querySelector('.dgc-fin-table-wrap');
     if (wrap) wrap.scrollLeft = wrap.scrollWidth;
-    if (dgcFinChartInstance) dgcFinChartInstance.resize();
 }
 
-// Dibuja el gráfico después de insertar el HTML de dgcFinanzasHTML en la ficha.
+// Al abrir la pestaña "Finanzas" de la ficha: con el panel oculto la tabla no tenía ancho
+// para desplazarse a los años recientes.
+function dgcFinanzasAlMostrar() {
+    dgcFinScrollRecientes();
+}
+
+// Después de insertar el HTML de dgcFinanzasHTML en la ficha: desplaza a los años recientes y
+// conecta el selector MM$ / millones de UF (redibuja la tabla y la primera frase del pie).
 function dgcFinanzasSetup(item) {
-    if (dgcFinChartInstance) {
-        dgcFinChartInstance.destroy();   // el canvas anterior ya no existe: la ficha se redibujó
-        dgcFinChartInstance = null;
-    }
-    // Si los años no caben, la tabla parte mostrando los más recientes (se desliza hacia los anteriores).
-    const wrap = document.querySelector('.dgc-fin-table-wrap');
-    if (wrap) wrap.scrollLeft = wrap.scrollWidth;
-
-    const canvas = document.getElementById('dgc-fin-chart');
+    dgcFinScrollRecientes();
+    const sec = document.querySelector('#detail-view-body .dgc-fin');
     const soc = dgcFinSociedad(item);
-    if (!canvas || !soc || typeof Chart === 'undefined') return;
-
-    const anios = dgcFinAnios(soc);
-    const textColor = '#334155';
-    const gridColor = '#e2e8f0';
-    dgcFinChartInstance = new Chart(canvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels: anios.map(String),
-            datasets: DGC_FIN_SERIES.map(s => ({
-                label: s.label,
-                data: anios.map(a => (soc.anios[a] ? soc.anios[a][s.key] : null)),
-                backgroundColor: s.fill,
-                borderColor: s.color,
-                borderWidth: 1,
-                borderRadius: 3,
-                maxBarThickness: 22,
-            })),
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            devicePixelRatio: Math.max(2.5, window.devicePixelRatio || 1),
-            animation: { duration: 450, easing: 'easeOutQuart' },
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    enabled: false,
-                    external: dgcFinTooltip,
-                    callbacks: {
-                        title: (items) => `Año ${items[0].label}`,
-                        label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw == null ? 'sin dato' : dgcFinFormat(ctx.raw) + ' MM$'}`,
-                    },
-                },
-            },
-            scales: {
-                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
-                y: {
-                    grid: { color: gridColor },
-                    ticks: { color: textColor, font: { size: 9.5 }, maxTicksLimit: 5, callback: (v) => dgcFinFormat(v) },
-                },
-            },
-        },
+    const selector = sec && sec.querySelector('.dgc-fin-unidad');
+    if (!selector || !soc) return;
+    selector.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fin-unidad]');
+        if (!btn || btn.dataset.finUnidad === dgcFinUnidad) return;
+        dgcFinUnidad = btn.dataset.finUnidad;
+        selector.querySelectorAll('[data-fin-unidad]').forEach(b => {
+            const on = b.dataset.finUnidad === dgcFinUnidad;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on);
+        });
+        const wrap = sec.querySelector('.dgc-fin-table-wrap');
+        const scroll = wrap.scrollLeft;
+        sec.querySelector('.dgc-fin-table').innerHTML = dgcFinTablaHTML(soc, dgcFinAnios(soc), dgcFinUnidad);
+        wrap.scrollLeft = scroll;
+        sec.querySelector('.dgc-fin-nota-unidad').textContent = dgcFinNotaUnidad(dgcFinUnidad);
     });
 }

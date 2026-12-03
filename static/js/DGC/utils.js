@@ -1,3 +1,45 @@
+// ─── Datos que se cargan al usarlos (no en la carga inicial de DGC.html) ──────
+// Estados financieros (pestaña Finanzas de la ficha, vista "Estados Financieros de las
+// Concesionarias" y hoja del Excel) y tarifas de peaje (pestaña Tarifas). Mismo patrón que
+// MOP_VIEW_DATA de MOP/contratos.js. Las rutas llevan "static/data/<archivo>?v=" literal:
+// así el ETL (scripts/etl/__init__.py) les sube la versión de caché cuando el archivo cambia.
+const DGC_DATOS_DIFERIDOS = {
+    cmf: ['DGC_CMF', 'static/data/dgc_cmf.js?v=20261125_1111'],
+    tarifas: ['DGC_TARIFAS', 'static/data/dgc_tarifas.js?v=20261124_1300'],
+};
+const dgcDatosPromesas = {};
+
+function dgcDatosListos(clave) {
+    return !!window[DGC_DATOS_DIFERIDOS[clave][0]];
+}
+
+// Promesa que se cumple cuando están cargados los datos pedidos ('cmf', 'tarifas'). Cada archivo
+// se pide una sola vez; si falla, la promesa se rechaza y el siguiente pedido lo vuelve a intentar.
+function dgcCargarDatos(...claves) {
+    return Promise.all(claves.map(clave => {
+        if (dgcDatosListos(clave)) return Promise.resolve();
+        if (!dgcDatosPromesas[clave]) {
+            const src = DGC_DATOS_DIFERIDOS[clave][1];
+            dgcDatosPromesas[clave] = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = () => resolve();
+                script.onerror = () => { delete dgcDatosPromesas[clave]; reject(new Error(`No se pudo cargar ${src}`)); };
+                document.head.appendChild(script);
+            });
+        }
+        return dgcDatosPromesas[clave];
+    }));
+}
+
+// Con la página ya cargada y el navegador desocupado, se piden en segundo plano: así la primera
+// ficha casi nunca tiene que esperarlos, sin que pesen en la carga inicial.
+window.addEventListener('load', () => {
+    const pedir = () => dgcCargarDatos('cmf', 'tarifas').catch(() => {});
+    if ('requestIdleCallback' in window) requestIdleCallback(pedir, { timeout: 4000 });
+    else setTimeout(pedir, 1500);
+});
+
 function shortenRegionName(name) {
     return CatlecUtils.shortenRegionName(name);
 }
