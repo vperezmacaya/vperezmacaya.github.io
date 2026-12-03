@@ -71,3 +71,8 @@ Thumbs.db
 # ------------------------------------------
 *.docx
 *.doc
+
+# ------------------------------------------
+# Material de difusión (reels, videos y sus scripts; no se publica)
+# ------------------------------------------
+/Promocion/
