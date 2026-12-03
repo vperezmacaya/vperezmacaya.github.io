@@ -280,10 +280,6 @@ function renderProjectDetailBody(cleanCode, item) {
         ? `<a href="${item['Link a CMF de SC']}" target="_blank" class="btn-action-link" style="font-size: 0.72rem; padding: 0.3rem 0.6rem;"><i data-lucide="external-link"></i> Perfil CMF</a>`
         : '';
 
-    const linkMap = item && item['Link a mapa página web'] && item['Link a mapa página web'] !== 'SIN' && item['Link a mapa página web'] !== 'Sin informar'
-        ? `<a href="${item['Link a mapa página web']}" target="_blank" class="btn-action-link" style="font-size: 0.72rem; padding: 0.3rem 0.6rem;"><i data-lucide="map-pin"></i> Ficha MOP</a>`
-        : '';
-
     const linkMOP = item && item['Link pagina web concesiones'] && item['Link pagina web concesiones'] !== 'SIN' && item['Link pagina web concesiones'] !== 'Sin informar'
         ? `<a href="${item['Link pagina web concesiones']}" target="_blank" class="btn-action-link" style="font-size: 0.72rem; padding: 0.3rem 0.6rem;"><i data-lucide="globe"></i> Web Concesiones</a>`
         : '';
@@ -488,7 +484,6 @@ function renderProjectDetailBody(cleanCode, item) {
             ${panel('finanzas', dgcFinanzasHTML(item, status))}
 
             <div class="detail-actions" style="margin-top: 0.5rem; gap: 0.4rem;">
-                ${linkMap}
                 ${linkCMF}
                 ${linkMOP}
             </div>
