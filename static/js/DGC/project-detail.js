@@ -443,17 +443,17 @@ function renderProjectDetailBody(cleanCode, item) {
 
             <div class="detail-section dgc-general-datos">
                 <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.4rem;">Datos Contractuales</h4>
-                <div class="detail-grid" style="grid-template-columns: 110px 1fr; gap: 0.3rem; font-size: 0.74rem;">
+                <div class="detail-grid">
                     <span class="detail-label">Sociedad:</span>
                     <span class="detail-value">${(item && item['Nombre sociedad concesionaria']) || 'N/A'}</span>
 
                     <span class="detail-label">Región:</span>
                     <span class="detail-value">${formatRegionCell(item && item['Región geográfica'])}</span>
 
-                    <span class="detail-label">Presupuesto:</span>
+                    <span class="detail-label">Presupuesto Oficial de la Obra:</span>
                     <span class="detail-value">${presText}</span>
 
-                    <span class="detail-label">Inversión:</span>
+                    <span class="detail-label">Inversión Materializada Estimada (UF):</span>
                     <span class="detail-value">${invText}</span>
 
                     <span class="detail-label">Plazo:</span>

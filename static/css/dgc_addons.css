@@ -1212,3 +1212,28 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     .dgc-fv-card--ranking .dgc-fv-chart { height: 460px; }
     .dgc-fv-card--margen .dgc-fv-chart { height: 240px; }
 }
+
+/* KPI del Mapa: la segunda columna nunca es más angosta que su rótulo más largo
+   ("Inversión Materializada Estimada (UF)"), que debe verse completo en una línea */
+.kpi-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
+}
+
+/* En el celular no cabe en media pantalla: esa tarjeta y la última usan la fila completa */
+@media (max-width: 768px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: dense;
+    }
+    .kpi-grid > .dgc-kpi-inversion,
+    .kpi-grid > .card-kpi:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Datos Contractuales de la ficha: la columna de rótulos se ajusta al más largo, en una línea */
+.dgc-general-datos .detail-grid {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.3rem 0.75rem;
+    font-size: 0.74rem;
+}

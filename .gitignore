@@ -76,3 +76,5 @@ Thumbs.db
 # Material de difusión (reels, videos y sus scripts; no se publica)
 # ------------------------------------------
 /Promocion/
+/Boletin/
+/logo/sello_boletin.*

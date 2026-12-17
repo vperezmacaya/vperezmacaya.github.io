@@ -9,7 +9,7 @@ const dgcFinTooltip = CatlecTooltip.create({ domId: 'dgc-fin-tooltip' });
 
 // Tres grupos: montos del año (estado de resultados), saldos al cierre (balance) y
 // totales del estado de flujos de efectivo (caja que entró (+) o salió (−) en el año).
-// saldo: true → en millones de UF se divide por la UF del 31-dic; el resto, por la UF promedio del año.
+// saldo: true → en UF se divide por la UF del 31-dic; el resto, por la UF promedio del año.
 const DGC_FIN_FILAS = [
     { grupo: 'Estado de Resultados' },
     { key: 'ingresos', label: 'Ingresos ordinarios' },
@@ -40,27 +40,18 @@ function dgcFinFormat(v) {
     return Math.round(v).toLocaleString('es-CL');
 }
 
-// Unidad de la tabla de la ficha: 'clp' (MM$ nominales, como vienen de la CMF) o 'uf' (millones de UF).
+// Unidad de la tabla de la ficha: 'clp' (millones de pesos nominales, como vienen de la CMF) o 'uf' (UF enteras).
 // Se mantiene al pasar de una ficha a otra.
 let dgcFinUnidad = 'clp';
 
-// Millones de UF con decimales según el tamaño (1.234 · 11,2 · 1,18 · 0,008): bajo 1 lleva 3 decimales
-// para que un flujo de unos cientos de MM$ (pocos miles de UF) no quede en 0,01
-function dgcFinFormatUF(v) {
-    if (v == null || isNaN(v)) return '–';
-    const abs = Math.abs(v);
-    const dec = abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : 3;
-    return v.toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-}
-
-// Valor de una fila y año en la unidad pedida. MM$ / UF = millones de UF; UF del SII (DGC_CMF.uf):
+// Valor de una fila y año en la unidad pedida. En UF: MM$ × 1.000.000 / UF = UF enteras; UF del SII (DGC_CMF.uf):
 // promedio del año para resultados y flujos, valor al 31-dic para el balance (mismo criterio que dgcFvEnUF).
 function dgcFinValor(soc, anio, fila, unidad) {
     const v = soc.anios[anio] ? soc.anios[anio][fila.key] : null;
     if (v == null || unidad !== 'uf') return v;
     const uf = window.DGC_CMF.uf && window.DGC_CMF.uf[anio];
     const valor = uf && (fila.saldo ? uf.cierre : uf.promedio);
-    return valor ? v / valor : null;
+    return valor ? v * 1e6 / valor : null;
 }
 
 // Solo se ofrece UF si la sociedad informa en pesos y hay UF para todos sus años
@@ -71,16 +62,18 @@ function dgcFinAdmiteUF(soc, anios) {
 
 // thead + tbody de la tabla en la unidad pedida
 function dgcFinTablaHTML(soc, anios, unidad) {
-    const fmt = unidad === 'uf' ? dgcFinFormatUF : dgcFinFormat;
-    const esquina = unidad === 'uf' ? 'MM UF'
-        : (soc.moneda && soc.moneda !== 'CLP' ? `MM ${soc.moneda}` : 'MM$');   // "MM USD" si informa en otra moneda
+    // "MM CLP" (millones de pesos chilenos); "MM USD" si informa en otra moneda
+    const moneda = soc.moneda && soc.moneda !== 'CLP' ? soc.moneda : 'CLP';
+    const esquina = unidad === 'uf'
+        ? '<abbr title="Unidades de Fomento">UF</abbr>'
+        : `<abbr title="${moneda === 'CLP' ? 'Millones de pesos chilenos, nominales' : `Millones de ${moneda}, nominales`}">MM ${moneda}</abbr>`;
     const rows = DGC_FIN_FILAS.map(f => {
         if (f.grupo) {
             return `<tr class="dgc-fin-grupo"><th scope="rowgroup" colspan="${anios.length + 1}"><span>${f.grupo}</span></th></tr>`;
         }
         const cells = anios.map(a => {
             const v = dgcFinValor(soc, a, f, unidad);
-            return `<td class="${v != null && v < 0 ? 'dgc-fin-neg' : ''}">${fmt(v)}</td>`;
+            return `<td class="${v != null && v < 0 ? 'dgc-fin-neg' : ''}">${dgcFinFormat(v)}</td>`;
         }).join('');
         return `<tr${f.total ? ' class="dgc-fin-total"' : ''}><th scope="row">${f.label}</th>${cells}</tr>`;
     }).join('');
@@ -88,10 +81,12 @@ function dgcFinTablaHTML(soc, anios, unidad) {
 }
 
 // Primera frase del pie según la unidad (la fuente de la UF va al final del pie)
-function dgcFinNotaUnidad(unidad) {
-    return unidad === 'uf'
-        ? 'Millones de UF: cifras de los estados financieros anuales presentados a la CMF divididas por la UF (promedio del año para resultados y flujos; 31 de diciembre para el balance).'
-        : 'Cifras nominales de los estados financieros anuales presentados a la CMF.';
+function dgcFinNotaUnidad(unidad, moneda) {
+    if (unidad === 'uf') {
+        return 'UF: cifras de los estados financieros anuales presentados a la CMF divididas por el valor de la UF de cada año (promedio del año para resultados y flujos; 31 de diciembre para el balance).';
+    }
+    const enMoneda = moneda && moneda !== 'CLP' ? `Millones de ${moneda}` : 'Millones de pesos chilenos (MM CLP)';
+    return `${enMoneda}, nominales: cifras de los estados financieros anuales presentados a la CMF.`;
 }
 
 function dgcFinNotice(icon, text) {
@@ -195,7 +190,7 @@ function dgcFinanzasHTML(item, status) {
         const selector = admiteUF ? `
             <div class="dgc-fin-unidad">
                 <div class="dgc-seg" role="group" aria-label="Unidad de las cifras">
-                    ${boton('clp', 'MM$ nominales')}${boton('uf', 'Millones de UF')}
+                    ${boton('clp', 'Millones de pesos nominales')}${boton('uf', 'UF')}
                 </div>
             </div>` : '';
         body = `${selector}
@@ -207,7 +202,7 @@ function dgcFinanzasHTML(item, status) {
                 <a href="${soc.url}" target="_blank" rel="noopener noreferrer">Ver en la CMF</a>
             </p>
             <p class="dgc-fin-note">
-                <span class="dgc-fin-nota-unidad">${dgcFinNotaUnidad(unidad)}</span>${dgcFinNotaOrigen(soc)}${dgcFinNotaConsolidados(soc)}${admiteUF ? ' Valores de la UF: Servicio de Impuestos Internos (SII).' : ''}
+                <span class="dgc-fin-nota-unidad">${dgcFinNotaUnidad(unidad, soc.moneda)}</span>${dgcFinNotaOrigen(soc)}${dgcFinNotaConsolidados(soc)}${admiteUF ? ' Valores de la UF: Servicio de Impuestos Internos (SII).' : ''}
             </p>`;
     }
     return `<div class="detail-section dgc-fin">${title}${body}</div>`;
@@ -226,7 +221,7 @@ function dgcFinanzasAlMostrar() {
 }
 
 // Después de insertar el HTML de dgcFinanzasHTML en la ficha: desplaza a los años recientes y
-// conecta el selector MM$ / millones de UF (redibuja la tabla y la primera frase del pie).
+// conecta el selector millones de pesos / UF (redibuja la tabla y la primera frase del pie).
 function dgcFinanzasSetup(item) {
     dgcFinScrollRecientes();
     const sec = document.querySelector('#detail-view-body .dgc-fin');

@@ -204,10 +204,6 @@ for _, row in df_contracts.iterrows():
         'status':         sanitize_value(row.get('ESTADO')),
         'sector':         sanitize_value(row.get('Sector del proyecto')),
         'shapes':         parse_shapes_list(get_row_shapes_val(row_dict)),
-        'lat_inicio':     sanitize_value(row.get('Latitud Inicio')),
-        'lon_inicio':     sanitize_value(row.get('Longitud Inicio')),
-        'lat_fin':        sanitize_value(row.get('Latitud Fin')),
-        'lon_fin':        sanitize_value(row.get('Longitud Fin')),
         'group_timeline': BASE_GROUPS.get(base_code, [])
     })
 

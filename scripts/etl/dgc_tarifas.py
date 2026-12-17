@@ -3,8 +3,8 @@
 Lee Bases de dato/DGC/Tarifas/<año>/tarifas_<año>.json, del año más reciente que tenga ese
 archivo. Ese JSON se arma una vez al año desde los PDF "PEAJES TARIFAS <año>" de la DGC
 (concesiones.mop.gob.cl/peajes-y-porticos/) y se revisa a mano contra la imagen de cada PDF; los
-montos salen del texto del PDF con scripts/etl/dgc_tarifas_pdf.py. Ver "DGC, tarifas de peaje" en
-CLAUDE.md.
+montos salen del texto del PDF con scripts/etl/dgc_tarifas_pdf.py. Ver "Tarifas de peaje" en
+CLAUDE.md (sección 7, DGC).
 
 Este paso no lee los PDF: valida el JSON (cada tabla con sus columnas, cada contrato en
 contracts_data.js) y lo deja en el formato que usa la ficha, con el índice contrato → concesión.

@@ -4,7 +4,7 @@
 // MOP_VIEW_DATA de MOP/contratos.js. Las rutas llevan "static/data/<archivo>?v=" literal:
 // así el ETL (scripts/etl/__init__.py) les sube la versión de caché cuando el archivo cambia.
 const DGC_DATOS_DIFERIDOS = {
-    cmf: ['DGC_CMF', 'static/data/dgc_cmf.js?v=20261125_1111'],
+    cmf: ['DGC_CMF', 'static/data/dgc_cmf.js?v=20261217_1602'],
     tarifas: ['DGC_TARIFAS', 'static/data/dgc_tarifas.js?v=20261124_1300'],
 };
 const dgcDatosPromesas = {};

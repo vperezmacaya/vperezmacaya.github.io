@@ -2,7 +2,8 @@
 con celdas dibujadas). No es un paso del ETL: es la herramienta que arma el
 borrador de cada tabla (montos exactos del texto del PDF, con su fila, columna y
 sección) para revisarlo y pasarlo a Bases de dato/DGC/Tarifas/<año>/tarifas_<año>.json,
-que es lo que lee el paso dgc_tarifas.py. Ver "DGC, tarifas de peaje" en CLAUDE.md.
+que es lo que lee el paso dgc_tarifas.py. Ver "Tarifas de peaje" en CLAUDE.md
+(sección 7, DGC).
 
 Trabaja con líneas de texto y sus posiciones:
 - monto: línea que es solo un número (con o sin $);
