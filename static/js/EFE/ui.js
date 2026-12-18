@@ -133,7 +133,7 @@ function setEfeTableMode(mode) {
         if (kpiLabel1) kpiLabel1.textContent = 'Servicios en Operación';
 
         if (kpiIcon2) kpiIcon2.innerHTML = '<i data-lucide="route"></i>';
-        if (kpiLabel2) kpiLabel2.textContent = 'Extensión de Red';
+        if (kpiLabel2) kpiLabel2.textContent = 'Extensión de Red (km)';
 
         efeState.selectedProjectName = null;
         efeShowTableListView();
@@ -154,7 +154,7 @@ function setEfeTableMode(mode) {
 
         // KPI 2: Inversión Total
         if (kpiIcon2) kpiIcon2.innerHTML = '<i data-lucide="dollar-sign"></i>';
-        if (kpiLabel2) kpiLabel2.textContent = 'Inversión total';
+        if (kpiLabel2) kpiLabel2.textContent = 'Inversión total (MM US$)';
 
         if (efeState.selectedProjectName) {
             const allProjects = (window.EFE_DATA && window.EFE_DATA.data) ? window.EFE_DATA.data : [];

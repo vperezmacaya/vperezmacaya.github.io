@@ -176,11 +176,20 @@ function updateSummaryKPIsUI() {
     const elMin = document.getElementById('kpi-top-min');
     const elReg = document.getElementById('kpi-top-reg');
     const elSub = document.getElementById('kpi-sub-split');
+    const elMinSub = document.getElementById('kpi-top-min-sub');
+    const elRegSub = document.getElementById('kpi-top-reg-sub');
 
-    if (elTotal) elTotal.innerText = `US$ ${kpis.totalUsd.toLocaleString('es-CL', { maximumFractionDigits: 1 })} MM`;
-    if (elAvg) elAvg.innerText = `US$ ${kpis.avgYearUsd.toLocaleString('es-CL', { maximumFractionDigits: 1 })} MM/año`;
-    if (elMin) elMin.innerText = `${kpis.topMinisterio} (${kpis.topMinisterioPct}%)`;
-    if (elReg) elReg.innerText = `${kpis.topRegion.replace(/^\d+_/, '')} (${kpis.topRegionPct}%)`;
+    // La unidad va en la etiqueta ("Inversión Total (MM US$)"); el valor, solo la cifra.
+    // El ministerio y la región líderes llevan su participación en el subtexto:
+    // porcentaje de la inversión filtrada (la región, incluida la no regionalizada).
+    const fmt1 = (v) => Number(v || 0).toLocaleString('es-CL', { maximumFractionDigits: 1 });
+    const hayInversion = kpis.totalUsd > 0;
+    if (elTotal) elTotal.innerText = fmt1(kpis.totalUsd);
+    if (elAvg) elAvg.innerText = fmt1(kpis.avgYearUsd);
+    if (elMin) elMin.innerText = kpis.topMinisterio;
+    if (elMinSub) elMinSub.innerText = hayInversion ? `${fmt1(kpis.topMinisterioPct)}% del total` : '';
+    if (elReg) elReg.innerText = kpis.topRegion.replace(/^\d+_/, '');
+    if (elRegSub) elRegSub.innerText = hayInversion ? `${fmt1(kpis.topRegionPct)}% del total` : '';
     if (elSub) elSub.innerText = `${kpis.sub31Pct}% Proy | ${kpis.sub33Pct}% FNDR`;
 }
 

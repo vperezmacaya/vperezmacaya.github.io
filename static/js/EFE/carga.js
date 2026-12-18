@@ -136,7 +136,7 @@ function renderEfeCargaKPIs(D) {
     const anio = D.anio;
     document.querySelectorAll('.efe-carga-anio').forEach(el => { el.textContent = anio; });
 
-    efeCargaSetText('efe-carga-kpi-tkbc', D.tkbc_mm != null ? `${efeCargaFmt(D.tkbc_mm)} MM TKBC` : 's/d');
+    efeCargaSetText('efe-carga-kpi-tkbc', D.tkbc_mm != null ? efeCargaFmt(D.tkbc_mm) : 's/d');
     const meta = D.meta || {};
     const serie = D.tkbc_serie || [];
     const kAnt = serie.length > 1 ? serie[serie.length - 2] : null;
@@ -145,14 +145,14 @@ function renderEfeCargaKPIs(D) {
         meta.tkbc_mm && D.tkbc_mm ? `${efeCargaFmt(D.tkbc_mm / meta.tkbc_mm * 100, 0)}% de la meta ${meta.anio}` : ''
     ].filter(Boolean).join(' · '));
 
-    efeCargaSetText('efe-carga-kpi-ton', D.toneladas_mm != null ? `${efeCargaFmt(D.toneladas_mm, 2)} MM t` : 's/d');
+    efeCargaSetText('efe-carga-kpi-ton', D.toneladas_mm != null ? efeCargaFmt(D.toneladas_mm, 2) : 's/d');
     const v = D.variacion;
     efeCargaSetText('efe-carga-kpi-ton-sub', v ? efeCargaVarText(v.pct, v.respecto) : '');
 
     const teu = D.teu || [];
     const tUlt = teu[teu.length - 1];
     const tAnt = teu[teu.length - 2];
-    efeCargaSetText('efe-carga-kpi-teu', tUlt ? `${efeCargaFmt(tUlt.valor)} TEU` : 's/d');
+    efeCargaSetText('efe-carga-kpi-teu', tUlt ? efeCargaFmt(tUlt.valor) : 's/d');
     efeCargaSetText('efe-carga-kpi-teu-sub', tUlt && tAnt ? efeCargaVarText(efeCargaVar(tUlt.valor, tAnt.valor), tAnt.anio) : '');
 }
 

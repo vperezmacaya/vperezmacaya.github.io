@@ -68,6 +68,42 @@ function dgcFvAbrirFicha(code) {
     if (typeof zoomToProjectCode === 'function') zoomToProjectCode(code);
 }
 
+// Nombre corto de la sociedad para los rótulos del ranking: la razón social de
+// la CMF ("SOCIEDAD CONCESIONARIA AUTOPISTA CENTRAL S.A.") sin la parte legal y
+// en mayúscula inicial ("Autopista Central"). La CMF escribe sin tildes: las
+// palabras de DGC_FV_TILDES las recuperan (agregar ahí la que aparezca sin tilde).
+const DGC_FV_TILDES = {
+    pacifico: 'Pacífico', chillan: 'Chillán', region: 'Región', araucania: 'Araucanía',
+    limari: 'Limarí', melon: 'Melón', cristobal: 'Cristóbal', puchuncavi: 'Puchuncaví',
+    benitez: 'Benítez', conexion: 'Conexión', vehiculos: 'Vehículos', circulacion: 'Circulación',
+    teleferico: 'Teleférico', cancer: 'Cáncer', neurocirugia: 'Neurocirugía', aereo: 'Aéreo',
+    rio: 'Río', rios: 'Ríos', jose: 'José', via: 'Vía', chiloe: 'Chiloé', copiapo: 'Copiapó',
+    americo: 'Américo', biobio: 'Biobío', vias: 'Vías', aerovias: 'Aerovías', tunel: 'Túnel',
+    ciudadania: 'Ciudadanía', concesion: 'Concesión', maipu: 'Maipú', valparaiso: 'Valparaíso',
+};
+// "La", "Los" y "Las" quedan con mayúscula: suelen ser parte del nombre (La Serena, Los Andes)
+const DGC_FV_MINUSCULAS = new Set(['de', 'del', 'y', 'a', 'e', 'en']);
+const DGC_FV_SIGLAS = new Set(['scl', 'amb', 'bas', 'chec', 'ii', 'xxi']);
+
+function dgcFvNombreCorto(razonSocial) {
+    const limpio = String(razonSocial || '')
+        .replace(/\bSOCIEDAD\s+AN[OÓ]NIMA\b/gi, ' ')
+        .replace(/\b(SOCIEDAD|SOC\.?)\s+CONCESIONARIAS?\b/gi, ' ')
+        .replace(/\bCONCESIONARIA\b/gi, ' ')
+        .replace(/\bS\.?\s?A\.?(?=\s|,|$)/gi, ' ')
+        .replace(/\bSPA\b/gi, ' ')
+        .replace(/[,\s]+$/, '')
+        .replace(/\s+/g, ' ').trim();
+    if (!limpio) return '';
+    return limpio.split(' ').map((w, i) => {
+        const min = w.toLowerCase();
+        if (DGC_FV_SIGLAS.has(min)) return w.toUpperCase();
+        if (i > 0 && DGC_FV_MINUSCULAS.has(min)) return min;
+        return min.split('-').map(p => DGC_FV_TILDES[p]
+            || p.replace(/(^|[´'’])(\p{L})/gu, (_, sep, letra) => sep + letra.toUpperCase())).join('-');
+    }).join(' ');
+}
+
 function dgcFvSetText(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -118,11 +154,11 @@ function renderFinanzasVista(lista) {
 
     // ── KPI del último año cerrado ──────────────────────────────────────────
     const perdidas = conAnio.filter(s => s.c.utilidad != null && s.c.utilidad < 0).length;
-    dgcFvSetText('kpi-fv-ingresos-label', `Ingresos ${anio}`);
-    dgcFvSetText('kpi-fv-utilidad-label', `Utilidad ${anio}${perdidas ? ` · ${perdidas} con pérdida` : ''}`);
+    dgcFvSetText('kpi-fv-ingresos-label', `Ingresos ${anio} (MM UF)`);
+    dgcFvSetText('kpi-fv-utilidad-label', `Utilidad ${anio} (MM UF)${perdidas ? ` · ${perdidas} con pérdida` : ''}`);
     dgcFvSetText('kpi-fv-sociedades-label', `Sociedades con EEFF ${anio}`);
-    dgcFvSetText('kpi-fv-ingresos', conAnio.length ? `${dgcFvFmt(sum(conAnio, 'ingresos'))} MM UF` : '–');
-    dgcFvSetText('kpi-fv-utilidad', conAnio.length ? `${dgcFvFmt(sum(conAnio, 'utilidad'))} MM UF` : '–');
+    dgcFvSetText('kpi-fv-ingresos', conAnio.length ? dgcFvFmt(sum(conAnio, 'ingresos')) : '–');   // unidad en la etiqueta
+    dgcFvSetText('kpi-fv-utilidad', conAnio.length ? dgcFvFmt(sum(conAnio, 'utilidad')) : '–');
     dgcFvSetText('kpi-fv-sociedades', `${conAnio.length} de ${socs.length}`);
 
     // ── 1. Ingresos por sector y año (barras apiladas) + n.º de sociedades ──
@@ -210,7 +246,7 @@ function renderFinanzasVista(lista) {
         type: 'bar',
         plugins: [CatlecUtils.horizontalBarDataLabelsPlugin],
         data: {
-            labels: ranking.map(s => CatlecUtils.wrapTextToLines(s.nombre, 30, 2)),
+            labels: ranking.map(s => CatlecUtils.wrapTextToLines(dgcFvNombreCorto(s.soc.nombre) || s.nombre, 26, 2)),
             datasets: [{
                 label: 'Ingresos', data: ranking.map(s => s.c.ingresos),
                 backgroundColor: ranking.map(s => s.color), borderColor: ranking.map(s => s.color),
@@ -227,11 +263,8 @@ function renderFinanzasVista(lista) {
                 tooltip: {
                     enabled: false, external: dgcFinTooltip,
                     callbacks: {
-                        title: (items) => ranking[items[0].dataIndex].nombre,
-                        label: (ctx) => {
-                            const s = ranking[ctx.dataIndex];
-                            return [` Ingresos ${anio}: ${dgcFvFmt(s.c.ingresos)} MM UF`, ` ${s.sector}`];
-                        },
+                        title: (items) => dgcFvNombreCorto(ranking[items[0].dataIndex].soc.nombre) || ranking[items[0].dataIndex].nombre,
+                        label: (ctx) => CatlecUtils.wrapText(ranking[ctx.dataIndex].nombre, 48).map(l => ` ${l}`),
                         afterBody: () => ['Clic para abrir su ficha'],
                     },
                 },

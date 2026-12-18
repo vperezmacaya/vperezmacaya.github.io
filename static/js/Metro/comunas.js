@@ -107,14 +107,25 @@ function metroRenderComunasPanel() {
     const sinCob = sinMetro - enExp;
 
     const demo = (metroData && metroData.summary && metroData.summary.demographics) ? metroData.summary.demographics : null;
-    const pctPobCon = demo ? demo.pct_pop_with_metro : '80.3';
-    const pctPobExp = demo ? demo.pct_pop_in_expansion : '7.8';
-    const pctPobSin = demo ? demo.pct_pop_without_metro : '11.9';
+    const pctPobCon = demo ? demo.pct_pop_with_metro : 80.3;
+    const pctPobExp = demo ? demo.pct_pop_in_expansion : 7.8;
+    const pctPobSin = demo ? demo.pct_pop_without_metro : 11.9;
+    const pobMM = demo ? demo.total_population / 1000000 : 7.58;
+    const fmt = (v, dec) => Number(v).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
-    if (elTotal) elTotal.textContent = `${totalCom} (${demo ? (demo.total_population / 1000000).toFixed(2) : '7.58'}M de habitantes)`;
-    if (elConMetro) elConMetro.textContent = `${conMetro} (${pctPobCon}% de la población)`;
-    if (elEnExp) elEnExp.textContent = `${enExp} (${pctPobExp}% de la población)`;
-    if (elSinMetro) elSinMetro.textContent = `${sinCob} (${pctPobSin}% de la población)`;
+    // Valor: solo el número de comunas; población y % van en el subtexto
+    const setSub = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
+    if (elTotal) elTotal.textContent = String(totalCom);
+    if (elConMetro) elConMetro.textContent = String(conMetro);
+    if (elEnExp) elEnExp.textContent = String(enExp);
+    if (elSinMetro) elSinMetro.textContent = String(sinCob);
+    setSub('metro-comunas-kpi-total-sub', `${fmt(pobMM, 2)} millones de habitantes`);
+    setSub('metro-comunas-kpi-con-metro-sub', `${fmt(pctPobCon, 1)}% de la población`);
+    setSub('metro-comunas-kpi-en-expansion-sub', `${fmt(pctPobExp, 1)}% de la población`);
+    setSub('metro-comunas-kpi-sin-metro-sub', `${fmt(pctPobSin, 1)}% de la población`);
 
     // Renderizar los gráficos comunales
     metroRenderComunasCharts();

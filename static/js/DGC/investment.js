@@ -60,7 +60,7 @@ function hideInvestmentView() {
     }
 }
 
-// Plugin para dibujar la línea vertical de "Hoy" en los histogramas temporales
+// Plugin para dibujar la línea vertical de "Hoy" en los histogramas temporales (lo usa contracts_analysis.js)
 const todayLineChartPlugin = {
     id: 'todayLineChartPlugin',
     afterDraw: (chart) => {
@@ -149,26 +149,38 @@ function renderInvestmentAnalytics(contractsList) {
     const badgeEl = document.getElementById('investment-panel-badge');
     const kpiAvgSubEl = document.getElementById('kpi-panel-avg-sub');
 
-    // Considerar únicamente los proyectos que tienen inversión informada (> 0)
-    const contractsWithInv = contractsList.filter(item => {
+    // Promedio por contrato: solo contratos en operación o finalizados con inversión informada. La
+    // inversión materializada es la acumulada a la fecha, así que en los contratos en construcción
+    // todavía es parcial y bajaría el promedio. Con filtro de región, numerador y denominador usan
+    // la misma fracción atribuible (1/N regiones del contrato).
+    const ESTADOS_PROMEDIO = ['Operación', 'Finalizado'];
+    const fraccionRegion = (item) => {
+        if (!hasRegionFilter) return 1;
+        const regs = _parseRegionsFromVal(item['Región geográfica']);
+        return regs.length ? regs.filter(r => selectedRegionsSet.has(r)).length / regs.length : 1;
+    };
+    let invPromedio = 0, pesoPromedio = 0, reportedInvCount = 0;
+    contractsList.forEach(item => {
         const inv = parseFloat(item['Inversión Materializada estimada'] || 0) || 0;
-        return inv > 0;
+        if (inv <= 0 || !ESTADOS_PROMEDIO.includes(item['ESTADO'])) return;
+        const f = fraccionRegion(item);
+        if (f <= 0) return;
+        invPromedio += inv * f;
+        pesoPromedio += f;
+        reportedInvCount += 1;
     });
-    const reportedInvCount = contractsWithInv.length;
-    const avgInv = reportedInvCount > 0 ? (displayTotalInv / reportedInvCount) : 0;
+    const avgInv = pesoPromedio > 0 ? (invPromedio / pesoPromedio) : 0;
 
     if (kpiTotalLabelEl) {
-        kpiTotalLabelEl.textContent = hasRegionFilter ? 'Inversión atribuible a region/es seleccionadas' : 'Inversión total';
+        kpiTotalLabelEl.textContent = hasRegionFilter ? 'Inversión atribuible a region/es seleccionadas' : 'Inversión Materializada Estimada (UF)';
     }
-    if (kpiTotalEl) kpiTotalEl.textContent = formatUFComplete(displayTotalInv) + ' UF';
-    if (kpiAvgEl) kpiAvgEl.textContent = formatUF(avgInv);
-    if (badgeEl) badgeEl.textContent = `${contractsList.length} contratos`;
+    if (kpiTotalEl) kpiTotalEl.textContent = formatUFComplete(displayTotalInv);   // la unidad va en la etiqueta
+    if (kpiAvgEl) kpiAvgEl.textContent = formatUF(avgInv).replace(/ UF$/, '');   // unidad en la etiqueta
+    if (badgeEl) badgeEl.textContent = contractsList.length.toLocaleString('es-CL');
     if (kpiAvgSubEl) {
-        if (reportedInvCount > 0 && reportedInvCount < contractsList.length) {
-            kpiAvgSubEl.textContent = `*${reportedInvCount} contratos con inversión registrados`;
-        } else {
-            kpiAvgSubEl.textContent = '';
-        }
+        kpiAvgSubEl.textContent = reportedInvCount > 0
+            ? `*${reportedInvCount} contrato${reportedInvCount === 1 ? '' : 's'} en operación o finalizado${reportedInvCount === 1 ? '' : 's'}`
+            : '*Sin contratos en operación o finalizados';
     }
 
     // 1) Gráfico 1: Inversión por Región (Barras Horizontales a toda la altura)
@@ -321,77 +333,84 @@ function renderInvestmentAnalytics(contractsList) {
         legendItemPadding: '0.06rem 0'
     });
 
-    // 4) Histograma Temporal: Inversión Activa por Año
-    const yearlyInvestment = {};
-
-    const parseYear = (dStr) => {
-        if (!dStr) return null;
-        const m = String(dStr).match(/(\d{4})/);
+    // 4) Inversión materializada acumulada por período de adjudicación (área).
+    // La DGC solo publica la inversión materializada a la fecha de cada contrato (no cuánto se invirtió
+    // cada año), así que no se reparte entre años: cada contrato suma una vez, en el quinquenio de su
+    // decreto de adjudicación, y el área acumula hasta el total materializado del sistema. Los períodos
+    // recientes subirán a medida que avancen sus obras.
+    const anioDe = (dStr) => {
+        const m = dStr ? String(dStr).match(/(\d{4})/) : null;
         return m ? parseInt(m[1], 10) : null;
     };
-
+    const PRIMER_ANIO = 1991;
+    const anioActual = new Date().getFullYear();
+    const periodos = [];
+    for (let ini = PRIMER_ANIO; ini <= anioActual; ini += 5) {
+        const fin = Math.min(ini + 4, anioActual);
+        periodos.push({ ini, fin, etiqueta: fin > ini ? `${ini}-${String(fin).slice(2)}` : String(ini), inversion: 0, contratos: 0 });
+    }
     contractsList.forEach(c => {
-        const startY = parseYear(c['Fecha inicio del contrato de concesión']) || parseYear(c['Fecha decreto adjudicación']);
-        const endY = parseYear(c['Fecha término de la concesión']) || 2050;
-        const rawInv = parseFloat(c['Inversión Materializada estimada'] || 0) || 0;
-        const frac = getContractAttributableFraction(c);
-        const inv = rawInv * frac;
-
-        if (startY && inv > 0) {
-            const s = Math.max(1993, startY);
-            const e = Math.min(2055, endY);
-            for (let y = s; y <= e; y++) {
-                yearlyInvestment[y] = (yearlyInvestment[y] || 0) + inv;
-            }
-        }
+        const anio = anioDe(c['Fecha decreto adjudicación']);
+        if (!anio) return;   // en licitación: aún sin adjudicar
+        const p = periodos.find(q => anio >= q.ini && anio <= q.fin) || (anio < PRIMER_ANIO ? periodos[0] : null);
+        if (!p) return;
+        p.inversion += (parseFloat(c['Inversión Materializada estimada'] || 0) || 0) * getContractAttributableFraction(c);
+        p.contratos += 1;
     });
+    let acumulado = 0, contratosAcum = 0;
+    const invAcumulada = periodos.map(p => (acumulado += p.inversion));
+    const contratosAcumulados = periodos.map(p => (contratosAcum += p.contratos));
+    const colorArea = '#8b5cf6';
 
-    const yearsArr = [];
-    for (let y = 1993; y <= 2055; y++) { yearsArr.push(y); }
-    const activeInvData = yearsArr.map(y => yearlyInvestment[y] || 0);
-
-    // 5) Gráfico 5: Inversión Activa por Año (Histograma)
     chartActiveInvYearInstance = createOrUpdateChart('chartActiveInvYear', chartActiveInvYearInstance, {
-        type: 'bar',
-        plugins: [todayLineChartPlugin],
+        type: 'line',
+        plugins: [CatlecUtils.lineDataLabelsPlugin],
         data: {
-            labels: yearsArr,
+            labels: periodos.map(p => p.etiqueta),
             datasets: [{
-                label: 'Inversión Activa (UF)',
-                data: activeInvData,
-                backgroundColor: 'rgba(139,92,246,0.8)',
-                borderColor: '#8b5cf6',
-                borderWidth: 1,
-                borderRadius: 2,
-                barThickness: 7,
+                label: 'Inversión acumulada',
+                data: invAcumulada,
+                borderColor: colorArea,
+                backgroundColor: 'rgba(139, 92, 246, 0.18)',
+                borderWidth: 2.2,
+                tension: 0.2,
+                pointRadius: 3.5,
+                pointHoverRadius: 5.5,
+                pointBackgroundColor: colorArea,
+                fill: 'origin'
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false
-            },
+            devicePixelRatio: Math.max(2.5, window.devicePixelRatio || 1),
+            interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: false },
                 tooltip: {
                     enabled: false,
                     external: investmentExternalTooltip,
                     callbacks: {
-                        label: (ctx) => ` Año ${ctx.label}: ${formatUFComplete(ctx.raw)} UF activas`
+                        title: (items) => `Adjudicados hasta ${periodos[items[0].dataIndex].fin}`,
+                        label: (ctx) => [
+                            ` Inversión acumulada: ${formatUFComplete(ctx.raw)} UF`,
+                            ` Contratos adjudicados: ${contratosAcumulados[ctx.dataIndex]}`
+                        ]
                     }
+                },
+                lineDataLabelsPlugin: {
+                    formatter: (v) => formatUF(v).replace(' UF', ''),
+                    color: colorArea,
+                    offset: 8
                 }
             },
             scales: {
-                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10, weight: '600' } } },
+                x: { offset: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10, weight: '600' } } },
                 y: {
+                    beginAtZero: true,
+                    suggestedMax: acumulado * 1.15,
                     grid: { color: gridColor },
-                    ticks: {
-                        color: textColor,
-                        font: { size: 10, weight: '600' },
-                        callback: (val) => formatUF(val)
-                    }
+                    ticks: { color: textColor, font: { size: 10, weight: '600' }, callback: (val) => formatUF(val) }
                 }
             }
         }

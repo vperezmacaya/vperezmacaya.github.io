@@ -196,9 +196,9 @@ async function fetchData() {
         const elTotalSub = document.getElementById('kpi-total-sub');
         if (elTotalSub) elTotalSub.textContent = `Filtrado de ${resData.summary.count_total} total`;
 
-        // Format investment: commas and UF
+        // Inversión en millones ("576.1M"): la unidad ya va en la etiqueta del KPI
         const rawInv = resData.summary.total_investment_uf;
-        if (kpiInvestment) kpiInvestment.textContent = formatUF(rawInv);
+        if (kpiInvestment) kpiInvestment.textContent = formatUF(rawInv).replace(/ UF$/, '');
 
         if (kpiTotalInfras) kpiTotalInfras.textContent = resData.summary.total_infrastructures.toLocaleString('es-CL');
         if (kpiBidders) kpiBidders.textContent = resData.summary.total_bidders !== undefined ? resData.summary.total_bidders.toLocaleString('es-CL') : '0';

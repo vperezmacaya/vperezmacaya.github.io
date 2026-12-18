@@ -30,6 +30,22 @@
     }
 }
 
+/* ─── Subtexto de las tarjetas KPI ───────────────────────────────────────── */
+/* Frase bajo el valor (población, % de comunas). Vacío no ocupa lugar: el KPI
+   de la vista Mapa solo lo usa en el modo Comunas. */
+.metro-kpi-sub {
+    display: block;
+    margin-top: 0.05rem;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.metro-kpi-sub:empty {
+    display: none;
+}
+
 /* ─── Metro Comuna Name Tooltip & Click Popup ────────────────────────────── */
 .metro-comuna-name-tooltip {
     background: #1e293b !important;

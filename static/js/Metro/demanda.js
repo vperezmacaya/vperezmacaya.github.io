@@ -103,22 +103,22 @@ function renderMetroDemandaAnalytics() {
 
     if (demandData.length > 0) {
         const latestDemand = demandData[demandData.length - 1];
-        if (elKpiDemandaLabel1) elKpiDemandaLabel1.textContent = `Cantidad de viajes (${latestDemand.year})`;
-        if (elKpiDemandaLabel2) elKpiDemandaLabel2.textContent = `Pasajeros día hábil promedio (${latestDemand.year})`;
-        if (elKpiDemanda1) elKpiDemanda1.textContent = `${latestDemand.trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MM`;
-        if (elKpiDemanda2) elKpiDemanda2.textContent = `${latestDemand.daily_trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MM`;
+        if (elKpiDemandaLabel1) elKpiDemandaLabel1.textContent = `Cantidad de viajes ${latestDemand.year} (millones)`;
+        if (elKpiDemandaLabel2) elKpiDemandaLabel2.textContent = `Pasajeros día hábil promedio ${latestDemand.year} (millones)`;
+        if (elKpiDemanda1) elKpiDemanda1.textContent = latestDemand.trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        if (elKpiDemanda2) elKpiDemanda2.textContent = latestDemand.daily_trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     if (linesData.length > 0) {
         const totalKm = linesData.reduce((acc, l) => acc + (Number(l.length_km) || 0), 0);
         const totalEst = linesData.reduce((acc, l) => acc + (Number(l.stations) || 0), 0);
-        if (elKpiDemanda3) elKpiDemanda3.textContent = `${totalKm.toFixed(1)} km`;
-        if (elKpiDemanda4) elKpiDemanda4.textContent = `${totalEst} est.`;
+        if (elKpiDemanda3) elKpiDemanda3.textContent = totalKm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        if (elKpiDemanda4) elKpiDemanda4.textContent = String(totalEst);
     }
 
     if (supplyData.length > 0) {
         const latestSupply = supplyData[supplyData.length - 1];
-        if (elKpiDemanda5) elKpiDemanda5.textContent = `${latestSupply.car_km_mm.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MM`;
+        if (elKpiDemanda5) elKpiDemanda5.textContent = latestSupply.car_km_mm.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     // ── 1. GRÁFICO: Demanda Histórica (Afluencia 2019-2025) (Skill CATLEC Bar Chart - Combo) ──

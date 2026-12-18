@@ -162,7 +162,7 @@ function renderBiddersAnalytics(contractsList) {
     const elBadge = document.getElementById('bidders-panel-badge');
 
     if (elTopName) elTopName.textContent = topNetName;
-    if (elTopCount) elTopCount.textContent = topNetCount > 0 ? `${topNetCount} concesió${topNetCount !== 1 ? 'nes' : 'n'} adjudicada${topNetCount !== 1 ? 's' : ''}` : '—';
+    if (elTopCount) elTopCount.textContent = topNetCount > 0 ? `${topNetCount} concesi${topNetCount !== 1 ? 'ones' : 'ón'} adjudicada${topNetCount !== 1 ? 's' : ''}` : '—';
     if (elTotal) elTotal.textContent = totalBidders.toLocaleString('es-CL');
     if (elAvg) elAvg.textContent = avgBiddersPerContract;
     if (elBadge) {

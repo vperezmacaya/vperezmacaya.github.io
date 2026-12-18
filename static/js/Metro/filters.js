@@ -10,6 +10,14 @@ function metroFormatInvestment(valueMM, rawStr) {
 }
 window.metroFormatInvestment = metroFormatInvestment;
 
+// Valor del KPI "Inversión Estimada (MM US$)": solo la cifra en millones de
+// US$ (la unidad va en la etiqueta), p. ej. 8.019
+function metroFormatKpiInvestment(valueMM) {
+    const num = Number(valueMM);
+    return num > 0 ? num.toLocaleString('es-CL', { maximumFractionDigits: 0 }) : '—';
+}
+window.metroFormatKpiInvestment = metroFormatKpiInvestment;
+
 function metroFormatUSD(value) {
     return metroFormatInvestment(value);
 }
@@ -89,7 +97,7 @@ function metroFetchData() {
         if (kpiVal1) kpiVal1.textContent = total > 0 ? String(total) : '—';
         if (kpiVal2) {
             const sumInv = filtered.reduce((acc, p) => acc + (Number(p.investment_mm_usd) || 0), 0);
-            kpiVal2.textContent = sumInv > 0 ? metroFormatInvestment(sumInv) : '—';
+            kpiVal2.textContent = metroFormatKpiInvestment(sumInv);
         }
     }
 

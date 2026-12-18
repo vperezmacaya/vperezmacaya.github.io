@@ -65,13 +65,13 @@
     <!-- CATLEC Global Stylesheet & Metro Addon -->
     <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
     <link rel="stylesheet" href="static/css/efe_addons.css?v=20261120_movil">
-    <link rel="stylesheet" href="static/css/metro_addons.css?v=20261120_movil3">
+    <link rel="stylesheet" href="static/css/metro_addons.css?v=20261218_unidades">
 
     <!-- SheetJS for Client-Side Excel Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <!-- Static Data -->
-    <script src="static/data/metro_data.js?v=20260905_1750"></script>
+    <script src="static/data/metro_data.js?v=20261217_1753"></script>
     <script src="static/data/metro_geo.js?v=20260905_1750"></script>
     <script src="static/data/metro_comunas.js?v=20260905_1750"></script>
 </head>
@@ -172,7 +172,7 @@
                         <div class="card-kpi">
                             <div class="kpi-icon" id="metro-kpi-icon-1"><i data-lucide="milestone"></i></div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-kpi-label-1">Red Operativa</span>
+                                <span class="kpi-label" id="metro-kpi-label-1">Red Operativa (km)</span>
                                 <span class="kpi-value" id="metro-kpi-val-1">—</span>
                             </div>
                         </div>
@@ -182,6 +182,7 @@
                             <div class="kpi-val-container">
                                 <span class="kpi-label" id="metro-kpi-label-2">Estaciones Activas</span>
                                 <span class="kpi-value" id="metro-kpi-val-2" style="font-size: 0.95rem;">—</span>
+                                <span class="metro-kpi-sub" id="metro-kpi-sub-2"></span>
                             </div>
                         </div>
 
@@ -197,7 +198,7 @@
                         <div class="card-kpi metro-kpi-network-only">
                             <div class="kpi-icon"><i data-lucide="users"></i></div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-kpi-network-trips-label">Viajes</span>
+                                <span class="kpi-label" id="metro-kpi-network-trips-label">Viajes (millones)</span>
                                 <span class="kpi-value" id="metro-kpi-network-trips" style="font-size: 0.95rem;">—</span>
                             </div>
                         </div>
@@ -508,8 +509,8 @@
                             <div class="kpi-icon"><i data-lucide="building-2"></i></div>
                             <div class="kpi-val-container">
                                 <span class="kpi-label">Comunas del Gran Santiago</span>
-                                <span class="kpi-value" id="metro-comunas-kpi-total" style="font-size: 0.95rem;">41
-                                    (7.58M de habitantes)</span>
+                                <span class="kpi-value" id="metro-comunas-kpi-total" style="font-size: 0.95rem;">41</span>
+                                <span class="metro-kpi-sub" id="metro-comunas-kpi-total-sub">7,58 millones de habitantes</span>
                             </div>
                         </div>
 
@@ -517,8 +518,8 @@
                             <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
                             <div class="kpi-val-container">
                                 <span class="kpi-label">Comunas con cobertura actual</span>
-                                <span class="kpi-value" id="metro-comunas-kpi-con-metro" style="font-size: 0.95rem;">27
-                                    (80.3% de la población)</span>
+                                <span class="kpi-value" id="metro-comunas-kpi-con-metro" style="font-size: 0.95rem;">27</span>
+                                <span class="metro-kpi-sub" id="metro-comunas-kpi-con-metro-sub">80,3% de la población</span>
                             </div>
                         </div>
 
@@ -527,7 +528,8 @@
                             <div class="kpi-val-container">
                                 <span class="kpi-label">Comunas con cobertura próxima</span>
                                 <span class="kpi-value" id="metro-comunas-kpi-en-expansion"
-                                    style="font-size: 0.95rem;">4 (7.8% de la población)</span>
+                                    style="font-size: 0.95rem;">4</span>
+                                <span class="metro-kpi-sub" id="metro-comunas-kpi-en-expansion-sub">7,8% de la población</span>
                             </div>
                         </div>
 
@@ -535,8 +537,8 @@
                             <div class="kpi-icon"><i data-lucide="alert-circle"></i></div>
                             <div class="kpi-val-container">
                                 <span class="kpi-label">Comunas sin cobertura de Metro</span>
-                                <span class="kpi-value" id="metro-comunas-kpi-sin-metro" style="font-size: 0.95rem;">10
-                                    (11.9% de la población)</span>
+                                <span class="kpi-value" id="metro-comunas-kpi-sin-metro" style="font-size: 0.95rem;">10</span>
+                                <span class="metro-kpi-sub" id="metro-comunas-kpi-sin-metro-sub">11,9% de la población</span>
                             </div>
                         </div>
                     </div>
@@ -667,7 +669,7 @@
                         <div class="card-kpi">
                             <div class="kpi-icon"><i data-lucide="users"></i></div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-demanda-kpi-label-1">Cantidad de viajes (2025)</span>
+                                <span class="kpi-label" id="metro-demanda-kpi-label-1">Cantidad de viajes 2025 (millones)</span>
                                 <span class="kpi-value" id="metro-demanda-kpi-1" style="font-size: 0.95rem;">—</span>
                             </div>
                         </div>
@@ -676,7 +678,7 @@
                             <div class="kpi-icon"><i data-lucide="calendar"></i></div>
                             <div class="kpi-val-container">
                                 <span class="kpi-label" id="metro-demanda-kpi-label-2">Pasajeros día hábil promedio
-                                    (2025)</span>
+                                    2025 (millones)</span>
                                 <span class="kpi-value" id="metro-demanda-kpi-2" style="font-size: 0.95rem;">—</span>
                             </div>
                         </div>
@@ -684,7 +686,7 @@
                         <div class="card-kpi">
                             <div class="kpi-icon"><i data-lucide="milestone"></i></div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label">Red Operativa</span>
+                                <span class="kpi-label">Red Operativa (km)</span>
                                 <span class="kpi-value" id="metro-demanda-kpi-3" style="font-size: 0.95rem;">—</span>
                             </div>
                         </div>
@@ -700,7 +702,7 @@
                         <div class="card-kpi">
                             <div class="kpi-icon"><i data-lucide="gauge"></i></div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-demanda-kpi-label-5">Oferta Coches-Km</span>
+                                <span class="kpi-label" id="metro-demanda-kpi-label-5">Oferta Coches-Km (millones)</span>
                                 <span class="kpi-value" id="metro-demanda-kpi-5" style="font-size: 0.95rem;">—</span>
                             </div>
                         </div>
@@ -907,11 +909,11 @@
     <script src="static/js/Metro/state.js?v=20261026_red1"></script>
     <script src="static/js/Metro/timeline.js?v=20261106_metroinv"></script>
     <script src="static/js/Metro/inversion.js?v=20261106_metroinv"></script>
-    <script src="static/js/Metro/comunas.js?v=20261030_hash"></script>
-    <script src="static/js/Metro/demanda.js?v=20260924_gl1"></script>
+    <script src="static/js/Metro/comunas.js?v=20261218_unidades"></script>
+    <script src="static/js/Metro/demanda.js?v=20261218_unidades"></script>
     <script src="static/js/Metro/map.js?v=20261120_encuadre"></script>
-    <script src="static/js/Metro/filters.js?v=20260905_1750"></script>
-    <script src="static/js/Metro/ui.js?v=20261120_movil"></script>
+    <script src="static/js/Metro/filters.js?v=20261218_unidades"></script>
+    <script src="static/js/Metro/ui.js?v=20261218_unidades"></script>
     <script src="static/js/Metro/vista-movil.js?v=20261120_movil"></script>
 
     <!-- Nav Menu & View Switcher Script -->

@@ -142,6 +142,8 @@ function setMetroTableMode(mode) {
     const kpiIcon2 = document.getElementById('metro-kpi-icon-2');
     const kpiLabel2 = document.getElementById('metro-kpi-label-2');
     const kpiVal2 = document.getElementById('metro-kpi-val-2');
+    const kpiSub2 = document.getElementById('metro-kpi-sub-2');  // solo en el modo Comunas
+    if (kpiSub2) kpiSub2.textContent = '';
 
     // Líneas y viajes: solo describen la red en operación
     document.querySelectorAll('.metro-kpi-network-only').forEach(card => {
@@ -165,17 +167,17 @@ function setMetroTableMode(mode) {
             btnLines.style.border = '1px solid var(--primary)';
         }
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="milestone"></i>';
-        if (kpiLabel1) kpiLabel1.textContent = 'Red Operativa';
+        if (kpiLabel1) kpiLabel1.textContent = 'Red Operativa (km)';
 
         const lines = (window.METRO_DATA && window.METRO_DATA.lines) ? window.METRO_DATA.lines : [];
         const totalKm = lines.reduce((acc, l) => acc + (Number(l.length_km) || 0), 0);
         const totalEst = lines.reduce((acc, l) => acc + (Number(l.stations) || 0), 0);
 
-        if (kpiVal1) kpiVal1.textContent = totalKm > 0 ? `${totalKm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km` : '—';
+        if (kpiVal1) kpiVal1.textContent = totalKm > 0 ? totalKm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—';
 
         if (kpiIcon2) kpiIcon2.innerHTML = '<i data-lucide="map-pin"></i>';
         if (kpiLabel2) kpiLabel2.textContent = 'Estaciones Activas';
-        if (kpiVal2) kpiVal2.textContent = totalEst > 0 ? `${totalEst} est.` : '—';
+        if (kpiVal2) kpiVal2.textContent = totalEst > 0 ? String(totalEst) : '—';
 
         // Líneas en operación y viajes del último año (mismo dato que "Demanda y Operación")
         const demand = (window.METRO_DATA && window.METRO_DATA.historical_demand) ? window.METRO_DATA.historical_demand : [];
@@ -185,9 +187,9 @@ function setMetroTableMode(mode) {
         const elTripsLabel = document.getElementById('metro-kpi-network-trips-label');
         if (elLines) elLines.textContent = lines.length > 0 ? String(lines.length) : '—';
         if (elTrips) elTrips.textContent = latestDemand
-            ? `${latestDemand.trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MM`
+            ? latestDemand.trips_mm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
             : '—';
-        if (elTripsLabel) elTripsLabel.textContent = latestDemand ? `Viajes ${latestDemand.year}` : 'Viajes';
+        if (elTripsLabel) elTripsLabel.textContent = latestDemand ? `Viajes ${latestDemand.year} (millones)` : 'Viajes (millones)';
 
         // Desactivar capa comunas si el usuario no la activó manualmente
         const userActive = (window.metroState && window.metroState.userExplicitlyEnabledComunas) || (typeof metroUserExplicitlyEnabledComunas !== 'undefined' && metroUserExplicitlyEnabledComunas);
@@ -213,11 +215,12 @@ function setMetroTableMode(mode) {
         const conCob = conMetro + enExp;
         const pctCob = totalCom > 0 ? ((conCob / totalCom) * 100).toFixed(1).replace('.', ',') : '0';
 
-        if (kpiVal1) kpiVal1.textContent = totalCom > 0 ? `${totalCom} comunas` : '—';
+        if (kpiVal1) kpiVal1.textContent = totalCom > 0 ? String(totalCom) : '—';
 
         if (kpiIcon2) kpiIcon2.innerHTML = '<i data-lucide="check-circle-2"></i>';
         if (kpiLabel2) kpiLabel2.textContent = 'Con Cobertura Metro';
-        if (kpiVal2) kpiVal2.textContent = totalCom > 0 ? `${conCob} de ${totalCom} (${pctCob}%)` : '—';
+        if (kpiVal2) kpiVal2.textContent = totalCom > 0 ? String(conCob) : '—';
+        if (kpiSub2) kpiSub2.textContent = totalCom > 0 ? `de ${totalCom} comunas (${pctCob}%)` : '';
 
         // Asegurar que la capa de comunas esté activa en el mapa para ver los shapes
         if (typeof metroToggleComunas === 'function') {
@@ -244,8 +247,8 @@ function setMetroTableMode(mode) {
         if (kpiVal1) kpiVal1.textContent = totalProjects > 0 ? String(totalProjects) : '—';
 
         if (kpiIcon2) kpiIcon2.innerHTML = '<i data-lucide="dollar-sign"></i>';
-        if (kpiLabel2) kpiLabel2.textContent = 'Inversión Estimada';
-        if (kpiVal2) kpiVal2.textContent = totalInv > 0 ? (typeof metroFormatInvestment === 'function' ? metroFormatInvestment(totalInv) : `US$ ${totalInv} MM`) : '—';
+        if (kpiLabel2) kpiLabel2.textContent = 'Inversión Estimada (MM US$)';
+        if (kpiVal2) kpiVal2.textContent = metroFormatKpiInvestment(totalInv);
 
         // Desactivar capa comunas si el usuario no la activó manualmente
         const userActive = (window.metroState && window.metroState.userExplicitlyEnabledComunas) || (typeof metroUserExplicitlyEnabledComunas !== 'undefined' && metroUserExplicitlyEnabledComunas);

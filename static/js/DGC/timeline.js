@@ -161,17 +161,17 @@ function renderTimeline(data, highlightCode = null) {
 
     if (elDur) {
         elDur.textContent = durations.length > 0
-            ? `${(durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1)} años`
+            ? (durations.reduce((a, b) => a + b, 0) / durations.length).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })   // unidad en la etiqueta
             : '—';
     }
     if (elLlamado) {
         elLlamado.textContent = diffsLlamadoInicio.length > 0
-            ? `${(diffsLlamadoInicio.reduce((a, b) => a + b, 0) / diffsLlamadoInicio.length).toFixed(1)} meses`
+            ? (diffsLlamadoInicio.reduce((a, b) => a + b, 0) / diffsLlamadoInicio.length).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
             : '—';
     }
     if (elAdj) {
         elAdj.textContent = diffsAdjInicio.length > 0
-            ? `${(diffsAdjInicio.reduce((a, b) => a + b, 0) / diffsAdjInicio.length).toFixed(1)} meses`
+            ? (diffsAdjInicio.reduce((a, b) => a + b, 0) / diffsAdjInicio.length).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
             : '—';
     }
     if (typeof lucide !== 'undefined' && lucide.createIcons) {

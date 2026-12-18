@@ -541,7 +541,7 @@
                                     <i data-lucide="trending-up"></i>
                                 </div>
                                 <div class="kpi-val-container">
-                                    <span class="kpi-label" id="kpi-panel-total-inv-label">Inversión total</span>
+                                    <span class="kpi-label" id="kpi-panel-total-inv-label">Inversión Materializada Estimada (UF)</span>
                                     <span class="kpi-value" id="kpi-panel-total-inv"
                                         style="font-size: 0.95rem;">-</span>
                                 </div>
@@ -552,7 +552,7 @@
                                     <i data-lucide="calculator"></i>
                                 </div>
                                 <div class="kpi-val-container">
-                                    <span class="kpi-label">Promedio inversión / contrato</span>
+                                    <span class="kpi-label">Promedio inversión / contrato (UF)</span>
                                     <span class="kpi-value" id="kpi-panel-avg-inv" style="font-size: 0.95rem;">-</span>
                                     <span id="kpi-panel-avg-sub"
                                         style="font-size: 0.65rem; color: var(--text-muted); display: block; margin-top: 0.05rem;"></span>
@@ -565,13 +565,12 @@
                                 </div>
                                 <div class="kpi-val-container">
                                     <span class="kpi-label">Contratos totales</span>
-                                    <span class="kpi-value" id="investment-panel-badge" style="font-size: 0.95rem;">-
-                                        contratos</span>
+                                    <span class="kpi-value" id="investment-panel-badge" style="font-size: 0.95rem;">-</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- CUADRÍCULA PRINCIPAL DE 2 COLUMNAS (Izquierda: Inversión por Región a toda la altura; Derecha: Pie arriba comprimido + Inversión activa abajo ampliado) -->
+                        <!-- CUADRÍCULA PRINCIPAL DE 2 COLUMNAS (Izquierda: Inversión por Región a toda la altura; Derecha: Pie arriba comprimido + Inversión por período de adjudicación abajo) -->
                         <div
                             style="display: grid; grid-template-columns: 42% 58%; gap: 0.5rem; flex: 1; min-height: 0; height: 100%;">
 
@@ -595,7 +594,7 @@
                                 </div>
                             </div>
 
-                            <!-- COLUMNA DERECHA: 2 Pies arriba comprimidos + Inversión Activa amplio abajo -->
+                            <!-- COLUMNA DERECHA: 2 Pies arriba comprimidos + Inversión acumulada por período de adjudicación abajo -->
                             <div
                                 style="display: flex; flex-direction: column; gap: 0.5rem; height: 100%; min-height: 0;">
 
@@ -653,23 +652,22 @@
 
                                 </div>
 
-                                <!-- Gráfico Abajo: Inversión Activa en el Tiempo por Año (Espacio expandido) -->
+                                <!-- Gráfico Abajo: Inversión materializada acumulada por período de adjudicación (área) -->
                                 <div class="panel-card"
                                     style="padding: 0.45rem 0.5rem 0.35rem; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;">
                                     <div
                                         style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.15rem; margin-bottom: 0.15rem; flex-shrink: 0;">
                                         <h3
                                             style="font-size: 0.75rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.3rem; color: var(--text-primary);">
-                                            <i data-lucide="activity"
+                                            <i data-lucide="area-chart"
                                                 class="icon-13" style="color: #8b5cf6;"></i>
-                                            Inversión Activa en el Tiempo por Año
+                                            Inversión Materializada Acumulada por Período de Adjudicación
                                         </h3>
-                                        <span style="font-size: 0.6rem; color: var(--text-muted);">Inversión
-                                            acumulada</span>
                                     </div>
                                     <div style="flex: 1; min-height: 0; position: relative;">
                                         <canvas id="chartActiveInvYear"></canvas>
                                     </div>
+                                    <p class="dgc-fv-nota">Suma de la inversión materializada a la fecha de cada contrato, según el año de su adjudicación. Los períodos recientes aumentarán a medida que avancen sus obras.</p>
                                 </div>
 
                             </div>
@@ -984,14 +982,14 @@
                             <div class="card-kpi">
                                 <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
                                 <div class="kpi-val-container">
-                                    <span class="kpi-label" id="kpi-fv-ingresos-label">Ingresos</span>
+                                    <span class="kpi-label" id="kpi-fv-ingresos-label">Ingresos (MM UF)</span>
                                     <span class="kpi-value dgc-fv-kpi-value" id="kpi-fv-ingresos">-</span>
                                 </div>
                             </div>
                             <div class="card-kpi">
                                 <div class="kpi-icon"><i data-lucide="piggy-bank"></i></div>
                                 <div class="kpi-val-container">
-                                    <span class="kpi-label" id="kpi-fv-utilidad-label">Utilidad</span>
+                                    <span class="kpi-label" id="kpi-fv-utilidad-label">Utilidad (MM UF)</span>
                                     <span class="kpi-value dgc-fv-kpi-value" id="kpi-fv-utilidad">-</span>
                                 </div>
                             </div>
@@ -1055,7 +1053,7 @@
                                 <i data-lucide="clock"></i>
                             </div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label">Duración promedio</span>
+                                <span class="kpi-label">Duración promedio (años)</span>
                                 <span class="kpi-value" id="kpi-timeline-duration" style="font-size: 0.95rem;">-</span>
                             </div>
                         </div>
@@ -1065,7 +1063,7 @@
                                 <i data-lucide="timer"></i>
                             </div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label">Llamado a licitación ➔ Inicio</span>
+                                <span class="kpi-label">Llamado a licitación ➔ Inicio (meses)</span>
                                 <span class="kpi-value" id="kpi-timeline-llamado-inicio"
                                     style="font-size: 0.95rem;">-</span>
                             </div>
@@ -1076,7 +1074,7 @@
                                 <i data-lucide="calendar-check"></i>
                             </div>
                             <div class="kpi-val-container">
-                                <span class="kpi-label">Adjudicación ➔ Inicio</span>
+                                <span class="kpi-label">Adjudicación ➔ Inicio (meses)</span>
                                 <span class="kpi-value" id="kpi-timeline-adj-inicio"
                                     style="font-size: 0.95rem;">-</span>
                             </div>
@@ -1166,16 +1164,16 @@
     <script src="static/js/DGC/state.js?v=20261120_finanzas"></script>
     <script src="static/js/DGC/utils.js?v=20261217_uf"></script>
     <script src="static/js/DGC/map.js?v=20261119_pantalla"></script>
-    <script src="static/js/DGC/timeline.js?v=20261119_vistas2"></script>
-    <script src="static/js/DGC/investment.js?v=20261119_movil"></script>
+    <script src="static/js/DGC/timeline.js?v=20261218_unidades"></script>
+    <script src="static/js/DGC/investment.js?v=20261218_unidades"></script>
     <script src="static/js/DGC/contracts_analysis.js?v=20261119_movil"></script>
-    <script src="static/js/DGC/bidders.js?v=20261119_etiquetas"></script>
-    <script src="static/js/DGC/filters.js?v=20261120_finanzas"></script>
+    <script src="static/js/DGC/bidders.js?v=20261218_unidades"></script>
+    <script src="static/js/DGC/filters.js?v=20261218_sinuf"></script>
     <script src="static/js/DGC/subheader.js?v=20261124_fichaampliada"></script>
     <script src="static/js/DGC/table.js?v=20261124_fichaampliada"></script>
     <script src="static/js/DGC/finanzas.js?v=20261217_uf"></script>
     <script src="static/js/DGC/tarifas.js?v=20261124_1300"></script>
-    <script src="static/js/DGC/finanzas-vista.js?v=20261125_diferido"></script>
+    <script src="static/js/DGC/finanzas-vista.js?v=20261218_unidades"></script>
     <script src="static/js/DGC/project-detail.js?v=20261217_una_linea"></script>
     <script src="static/js/DGC/vista-movil.js?v=20261120_finanzas"></script>
     <script src="static/js/DGC/export.js?v=20261125_diferido"></script>
@@ -1619,7 +1617,7 @@
                             </div>
                             <ul
                                 style="margin: 0; padding-left: 1.2rem; font-size: 0.73rem; color: #334155; line-height: 1.45; display: flex; flex-direction: column; gap: 0.2rem;">
-                                <li><strong>Inversión total / Inversión atribuible a regiones seleccionadas:</strong>
+                                <li><strong>Inversión Materializada Estimada (UF) / Inversión atribuible a regiones seleccionadas:</strong>
                                     A nivel general refleja la inversión acumulada total. Al seleccionar una o más
                                     regiones en el filtro, el KPI cambia automáticamente a <em>Inversión
                                         atribuible</em>,
@@ -1628,8 +1626,10 @@
                                     contrato),
                                     aquí solo se imputa la fracción proporcional ($1/N$) correspondiente a las regiones
                                     filtradas.</li>
-                                <li><strong>Promedio inversión / contrato:</strong> Inversión media en UF por cada
-                                    contrato de concesión.</li>
+                                <li><strong>Promedio inversión / contrato:</strong> Inversión materializada media en UF
+                                    de los contratos en operación o finalizados. Se excluyen los contratos en
+                                    construcción, cuya inversión aún es parcial. Con filtro de región, cada contrato
+                                    pesa según la fracción atribuible a las regiones seleccionadas.</li>
                                 <li><strong>Contratos totales:</strong> Cantidad de contratos contemplados en el
                                     análisis financiero.</li>
                             </ul>

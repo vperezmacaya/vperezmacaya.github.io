@@ -73,9 +73,10 @@ function renderEfeInvestmentAnalytics(projectsList) {
     const kpiTotalLabel = document.getElementById('efe-kpi-inv-total-label');
     const kpiAvg = document.getElementById('efe-kpi-inv-avg');
 
-    if (kpiTotalLabel) kpiTotalLabel.textContent = 'Inversión total';
-    if (kpiTotal) kpiTotal.textContent = formatEfeUSD(displayTotalInv);
-    if (kpiAvg) kpiAvg.textContent = formatEfeUSD(avgInv);
+    // Solo la cifra en millones de US$: la unidad va en la etiqueta
+    if (kpiTotalLabel) kpiTotalLabel.textContent = 'Inversión total (MM US$)';
+    if (kpiTotal) kpiTotal.textContent = efeFormatInvestmentKpi(displayTotalInv);
+    if (kpiAvg) kpiAvg.textContent = efeFormatInvestmentKpi(avgInv);
 
     // ─── Gráfico 1: Inversión según Tipo de Proyecto (donut) ──────────────────
     const tipoInv = {};

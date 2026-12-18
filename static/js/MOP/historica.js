@@ -114,12 +114,12 @@ function mopRenderHistoricaKpis(anios, porAnio, total, moneda) {
     const max = anios.reduce((best, a) => ((porAnio[a] || 0) > (porAnio[best] || 0) ? a : best), desde);
     const pctVar = previo ? (ultimo / previo - 1) * 100 : null;
 
-    mopSetText('mop-hi-kpi-total', total ? mopFmtInversionCompact(total) : '—');
+    mopSetText('mop-hi-kpi-total', total ? mopFmtInversionCompact(total, { signo: false }) : '—');
     mopSetText('mop-hi-kpi-total-sub', `${desde}–${hasta} · pesos ${moneda}`);
-    mopSetText('mop-hi-kpi-ultimo', ultimo ? mopFmtInversionCompact(ultimo) : '—');
+    mopSetText('mop-hi-kpi-ultimo', ultimo ? mopFmtInversionCompact(ultimo, { signo: false }) : '—');
     mopSetText('mop-hi-kpi-ultimo-sub', pctVar == null ? `Pagado en ${hasta}`
         : `${pctVar >= 0 ? '+' : '−'}${Math.abs(pctVar).toLocaleString('es-CL', { maximumFractionDigits: 1 })}% respecto de ${hasta - 1}`);
-    mopSetText('mop-hi-kpi-promedio', promedio ? mopFmtInversionCompact(promedio) : '—');
+    mopSetText('mop-hi-kpi-promedio', promedio ? mopFmtInversionCompact(promedio, { signo: false }) : '—');
     mopSetText('mop-hi-kpi-promedio-sub', `${recientes[0]}–${hasta}`);
     mopSetText('mop-hi-kpi-max', total ? String(max) : '—');
     mopSetText('mop-hi-kpi-max-sub', total ? `${mopFmtInversionCompact(porAnio[max])} pagados` : 'Sin inversión para los filtros');

@@ -401,9 +401,10 @@ function renderEfeOperacionKPIs(lines) {
     const elSt = document.getElementById('efe-kpi-op-estaciones');
     const elSat = document.getElementById('efe-kpi-op-satisfaccion');
 
-    if (elPax) elPax.textContent = totalPax.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MM';
-    if (elSt) elSt.textContent = activeStationsCount.toLocaleString('es-CL') + ' Estaciones';
-    if (elSat) elSat.textContent = avgSat.toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + '%';
+    // Solo la cifra: la unidad va en la etiqueta
+    if (elPax) elPax.textContent = totalPax.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (elSt) elSt.textContent = activeStationsCount.toLocaleString('es-CL');
+    if (elSat) elSat.textContent = avgSat.toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 }
 
 // ── 2. Gráfico 1: Demanda de Pasajeros por Filial (Barras Apiladas) ────────────

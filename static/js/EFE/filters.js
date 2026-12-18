@@ -11,6 +11,14 @@ function efeFormatInvestment(valueMM) {
 }
 window.efeFormatInvestment = efeFormatInvestment;
 
+// Valor de los KPI de inversión: solo la cifra, en millones de US$ fijos (la
+// unidad "(MM US$)" va en la etiqueta, skill catlec-kpi-card).
+function efeFormatInvestmentKpi(valueMM) {
+    const n = Number(valueMM) || 0;
+    return n.toLocaleString('es-CL', { maximumFractionDigits: n > 0 && n < 1 ? 1 : 0 });
+}
+window.efeFormatInvestmentKpi = efeFormatInvestmentKpi;
+
 // Legacy alias
 function efeFormatUSD(value) {
     return efeFormatInvestment(value);
@@ -140,7 +148,7 @@ function efeFetchData() {
         // Extensión de la red: suma de EFE_RED_KM_FILIAL. La suma de length_km de los
         // servicios repetía la vía que comparten varios.
         const redKm = Object.values(EFE_RED_KM_FILIAL).reduce((sum, km) => sum + km, 0);
-        if (kpiVal2) kpiVal2.textContent = redKm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
+        if (kpiVal2) kpiVal2.textContent = redKm.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
         // Estaciones y pasajeros con el mismo cálculo que "Demanda y Operación"
         if (typeof efeComputeOperationTotals === 'function') {
@@ -152,8 +160,8 @@ function efeFetchData() {
             const elPax = document.getElementById('efe-kpi-network-pax');
             const elPaxLabel = document.getElementById('efe-kpi-network-pax-label');
             if (elStations) elStations.textContent = op.activeStationsCount.toLocaleString('es-CL');
-            if (elPax) elPax.textContent = op.totalPax.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MM';
-            if (elPaxLabel) elPaxLabel.textContent = `Pasajeros ${op.latestYear}`;
+            if (elPax) elPax.textContent = op.totalPax.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            if (elPaxLabel) elPaxLabel.textContent = `Pasajeros ${op.latestYear} (millones)`;
         }
     } else {
         efeRenderTable(pageSlice);
@@ -162,7 +170,7 @@ function efeFetchData() {
         if (efeKpiTotalProjects) efeKpiTotalProjects.textContent = totalFiltered;
         if (efeKpiTotalInvestment) {
             const totalInvMM = filtered.reduce((sum, p) => sum + (p.investment_mm_usd || 0), 0);
-            efeKpiTotalInvestment.textContent = efeFormatInvestment(totalInvMM);
+            efeKpiTotalInvestment.textContent = efeFormatInvestmentKpi(totalInvMM);
         }
     }
 

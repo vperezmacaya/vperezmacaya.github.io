@@ -90,13 +90,16 @@ function mopFmtInversionMM(milesPesos) {
     return mm.toLocaleString('es-CL', { maximumFractionDigits: mm < 1 ? 3 : 0 });
 }
 
-// Inversión en M$ → cifra compacta en pesos para el KPI ("$29,7 billones")
-function mopFmtInversionCompact(milesPesos) {
+// Inversión en M$ → cifra compacta en pesos ("$29,7 billones"). En el valor de un
+// KPI va sin "$" ({ signo: false } → "29,7 billones"): la unidad va en la etiqueta
+// ("Costo Total ($)") y la escala queda en el valor porque cambia con los filtros.
+function mopFmtInversionCompact(milesPesos, { signo = true } = {}) {
     const pesos = Number(milesPesos || 0) * 1000;
     const fmt = (v) => v.toLocaleString('es-CL', { maximumFractionDigits: 1 });
-    if (pesos >= 1e12) return `$${fmt(pesos / 1e12)} billones`;
-    if (pesos >= 1e9) return `$${fmt(pesos / 1e9)} mil millones`;
-    return `$${fmt(pesos / 1e6)} millones`;
+    const s = signo ? '$' : '';
+    if (pesos >= 1e12) return `${s}${fmt(pesos / 1e12)} billones`;
+    if (pesos >= 1e9) return `${s}${fmt(pesos / 1e9)} mil millones`;
+    return `${s}${fmt(pesos / 1e6)} millones`;
 }
 
 // "Dirección de Vialidad" → "Vialidad" (el nombre completo va en el title de la celda)
@@ -368,7 +371,7 @@ function mopRenderKpis() {
     const conInversion = mopFilteredProjects.filter(p => p.inversion != null);
     const inversion = conInversion.reduce((s, p) => s + p.inversion, 0);
     const sinFicha = shown - conInversion.length;
-    document.getElementById('kpi-val-inversion').textContent = conInversion.length ? mopFmtInversionCompact(inversion) : '—';
+    document.getElementById('kpi-val-inversion').textContent = conInversion.length ? mopFmtInversionCompact(inversion, { signo: false }) : '—';
     document.getElementById('kpi-sub-inversion').textContent = !shown
         ? 'Sin proyectos para los filtros'
         : `Pesos ${D.summary.inversion_year}${sinFicha ? ` · ${mopFmt(sinFicha)} sin ficha IDI` : ''}`;
