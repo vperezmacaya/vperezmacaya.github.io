@@ -10,7 +10,7 @@
 // { <bip>: { justificacion, descripcion, ficha, etapas: [{etapa, anio, monto}] } }.
 // Ese archivo pesa ~2,5 MB, así que se carga recién al abrir la primera ficha.
 
-const MOP_FICHAS_SRC = 'static/data/mop_fichas.js?v=20261029_norate';
+const MOP_FICHAS_SRC = 'static/data/mop_fichas.js?v=20261218_1618';
 const MOP_BIP_CONSULTA_URL = 'https://bip.ministeriodesarrollosocial.gob.cl/bip2-consulta/app/parent-flow';
 
 let mopFichasPromise = null;

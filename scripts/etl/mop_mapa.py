@@ -1,4 +1,4 @@
-"""MOP: geometrías (manual > Contratos_MOP > ArcGIS > aeródromo) → static/data/mop_geo.js. Necesita mop_data.js.
+"""MOP: geometrías (manual > contratos SAFI > ArcGIS > aeródromo) → static/data/mop_geo.js. Necesita mop_data.js.
 """
 from etl.comun_geo import *  # noqa: F401,F403  rutas y simplificación de geometrías
 
@@ -9,7 +9,7 @@ from etl.comun_geo import *  # noqa: F401,F403  rutas y simplificación de geome
 # MOP_manual_bip.json trae geometrías agregadas a mano ya identificadas por BIP
 # (propiedad BIP; líneas, puntos o polígonos), para proyectos sin trazado en
 # proyectos.mop.gob.cl (ej. 30067364-0, Trazado del Proyecto del Anexo 1.3 de su EIA).
-# Contratos_MOP/ (shapefiles de la IDE del MOP, con CODIGOBIP por contrato) es la
+# Contratos_SAFI.json (geometrías SAFI de los contratos del Excel del mes) es la
 # fuente principal para los BIP del dashboard; ArcGIS queda para los que no tienen
 # contratos con geometría, y MOP_manual_bip.json manda sobre ambas. Los proyectos de
 # Aeropuertos que siguen sin geometría toman el punto de su aeródromo
@@ -74,32 +74,42 @@ try:
             raw_manual = json.load(f)
     mop_manual_bips = {str((ft.get('properties') or {}).get('BIP') or '').strip() for ft in raw_manual.get('features', [])}
 
-    # Fuente principal: contratos MOP con geometría (capa Contratos_MOP de la IDE
-    # del MOP, puntos y líneas al cierre de un mes, en Mapas vectoriales/MOP/
-    # Contratos_MOP). Cada contrato trae su CODIGOBIP, así que no hay códigos que
-    # traducir, y muestra lo que se contrata hoy (en ~80% de los BIP coincide con
-    # ArcGIS; donde no, ArcGIS muestra otros contratos o sectores del proyecto).
+    # Fuente principal: geometrías de los contratos del Excel del mes en el servicio de
+    # contratos SAFI del ArcGIS del MOP (Contratos_SAFI.json, que baja
+    # mop_arcgis.descargar_contratos). Muestran lo que se contrata hoy (en ~80% de los
+    # BIP coincide con ArcGIS de proyectos; donde no, ArcGIS muestra otros contratos o
+    # sectores del proyecto). El BIP sale del contrato en el Excel (mop_contratos.js).
     # Solo BIP del dashboard y sin geometría manual. No se descartan por región: el
-    # BIP viene escrito en el contrato, y las que caen fuera de la región declarada
-    # están junto al límite o son de antes de la creación de Ñuble.
+    # contrato es del BIP según el propio Excel, y las que caen fuera de la región
+    # declarada están junto al límite o son de antes de la creación de Ñuble.
     from etl.shapefile_min import read_dbf, read_shp
     import glob
     import unicodedata
-    mop_contratos_dir = os.path.join(MOP_MAPS_DIR, 'Contratos_MOP')
     mop_contratos_bips = set()
     mop_contratos_count = 0
     mop_contratos_rows = []
-    for kind, prefix in (('point', 'Contratos_MOP_Punto_'), ('line', 'Contratos_MOP_Linea_')):
-        files = sorted(glob.glob(os.path.join(mop_contratos_dir, prefix + '*.shp')))
-        if not files:
-            print(f"⚠ Advertencia: No hay {prefix}*.shp en {mop_contratos_dir}")
-            continue
-        base = files[-1][:-4]   # el más reciente (fecha AAAA_MM_DD en el nombre)
-        _, rows = read_dbf(base + '.dbf')
-        for row, geom in zip(rows, read_shp(base + '.shp')):
-            bip = str((row or {}).get('CODIGOBIP') or '').strip()
-            if geom and bip in mop_declared and bip not in mop_manual_bips:
-                mop_contratos_rows.append((bip, kind, geom))
+    with open(os.path.join(OUT_DIR, 'mop_contratos.js'), encoding='utf-8') as f:
+        _txt = f.read()
+    # Un contrato puede ser de varios BIP (ej. 404412, fuentes de los SSR Islón y Las Rojas):
+    # su geometría va a todos los BIP con que aparece en el Excel
+    mop_bips_por_contrato = {}
+    for c in json.loads(_txt[_txt.index('{'):_txt.rstrip().rstrip(';').rindex('}') + 1])['contratos']:
+        if c.get('cod'):
+            mop_bips_por_contrato.setdefault(c['cod'], set()).add(c['bip'])
+    print(f"  -> Contratos del Excel con más de un BIP: {sum(len(b) > 1 for b in mop_bips_por_contrato.values())}")
+    mop_safi_path = os.path.join(MOP_MAPS_DIR, 'Contratos_SAFI.json')
+    if os.path.exists(mop_safi_path):
+        with open(mop_safi_path, encoding='utf-8') as f:
+            mop_safi = json.load(f)
+        print(f"  -> Contratos SAFI pedidos con el Excel de {mop_safi.get('excel', {}).get('label')}")
+        for ft in mop_safi['features']:
+            geom = ft.get('geometry') or {}
+            kind = MOP_KIND_BY_TYPE.get(geom.get('type'))
+            for bip in sorted(mop_bips_por_contrato.get(ft['properties'].get('COD_CONTRATO'), ())):
+                if kind and geom.get('coordinates') and bip in mop_declared and bip not in mop_manual_bips:
+                    mop_contratos_rows.append((bip, kind, geom))
+    else:
+        print(f"⚠ Advertencia: No existe {mop_safi_path}: el mapa queda sin las geometrías de los contratos")
     # Largo total de líneas por BIP, en km aproximados (grados × 111: sobra para
     # separar las redes viales de las obras)
     mop_contratos_km = {}
@@ -240,6 +250,12 @@ try:
     else:
         print(f"⚠ Advertencia: No hay Red_Aeroportuaria_*.shp en {os.path.join(MOP_MAPS_DIR, 'Red_Aeroportuaria')}")
 
+    # Solo los proyectos del Excel del mes: ArcGIS y MOP_manual_bip.json traen también BIP
+    # que ya salieron de la cartera (Base MOP, meses anteriores), y esos no van al mapa
+    mop_fuera = sorted({b for b, _ in mop_parts if mop_dash_projects and b not in mop_dash_projects})
+    for key in [k for k in mop_parts if k[0] in mop_fuera]:
+        del mop_parts[key]
+
     mop_fc = {"type": "FeatureCollection", "features": []}
     mop_region_shapes = dict(mop_regions)
     mop_sin_region = 0
@@ -276,7 +292,7 @@ try:
     print(f"OK MOP exportado: {out_mop_js} ({os.path.getsize(out_mop_js) / 1024 / 1024:.2f} MB)")
     print(f"  -> Vértices MOP: {mop_vertices_before} -> {mop_vertices_after} (simplificación {MOP_SIMPLIFY_TOLERANCE_M} m)")
     print(f"  -> Geometrías manuales por BIP (MOP_manual_bip.json): {mop_manual_count}")
-    print(f"  -> Contratos MOP (Contratos_MOP, fuente principal): {mop_contratos_count} geometrías de {len(mop_contratos_bips)} proyectos del dashboard")
+    print(f"  -> Contratos SAFI (fuente principal): {mop_contratos_count} geometrías de {len(mop_contratos_bips)} proyectos del dashboard")
     print(f"  -> ArcGIS (MOP_line/point.json) para proyectos sin contratos: {len(mop_arcgis_bips)} BIP")
     print(f"  -> Aeródromos (Red_Aeroportuaria) para proyectos de Aeropuertos sin geometría: {len(mop_aero_bips)} BIP")
     print(f"  -> Proyectos de Aeropuertos sin geometría ni aeródromo reconocido ({len(mop_aero_sin)}; revisar y, si nombran "
@@ -286,6 +302,7 @@ try:
     print(f"  -> Regiones asignadas a {len(mop_fc['features'])} geometrías ({mop_sin_region} fuera de los polígonos: islas o cercanía; "
           f"{mop_borde} suman su región declarada por estar junto al límite)")
     print(f"  -> Descartadas por caer fuera de la región declarada (solo COD_BIP de ArcGIS): {len(mop_descartadas)} {mop_descartadas[:10]}")
+    print(f"  -> BIP con geometría que no están en el Excel del mes (no van al mapa): {len(mop_fuera)}")
     print(f"  -> Proyectos (BIP) con geometría: {len(geo_bips)} ({len(geo_bips & set(mop_cod_to_bip.values()))} de los "
           f"{len(set(mop_cod_to_bip.values()))} con BIP en Base MOP); "
           f"shapes sin BIP en Base MOP: {len(mop_cods_sin_bip)} {sorted(mop_cods_sin_bip)[:20]}")

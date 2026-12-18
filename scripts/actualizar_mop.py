@@ -3,8 +3,9 @@
 Antes de correrlo, dejar en su carpeta lo que llega cada mes:
   - el Excel "Iniciativas programadas y en ejecución al cierre de <mes> <año>" en
     Bases de dato/MOP/Iniciativas programadas y en ejecucion/ (se usa el más reciente),
-  - la capa Contratos_MOP de la IDE del MOP de ese mes en Mapas vectoriales/MOP/Contratos_MOP/
-    (y Red_Aeroportuaria en Mapas vectoriales/MOP/Red_Aeroportuaria/ si hay una nueva).
+  - Red_Aeroportuaria en Mapas vectoriales/MOP/Red_Aeroportuaria/, si hay una nueva.
+Las geometrías de los contratos se descargan solas del ArcGIS del MOP (servicio de
+contratos SAFI), por el código de cada contrato del Excel.
 
 Pasos:
   1. Datos del Excel mensual → mop_data.js, mop_fichas.js y mop_contratos.js.
@@ -12,10 +13,11 @@ Pasos:
      si hay fichas nuevas o el Excel cambió, rehace _resumen_inversion.json y vuelve a correr el
      paso 1 para que el costo quede en los datos.
   3. Inversión histórica → mop_historico.js.
-  4. Geometrías del ArcGIS del MOP (MOP_line.json y MOP_point.json).
-  5. Mapa → mop_geo.js (manual > Contratos_MOP > ArcGIS > aeródromo).
-Avisa si el Excel parece desactualizado o si la capa Contratos_MOP es de otro mes, y al final
-sube la versión de caché de los archivos que cambiaron.
+  4. Geometrías del ArcGIS del MOP: proyectos (MOP_line.json y MOP_point.json) y contratos
+     del Excel del mes (Contratos_SAFI.json).
+  5. Mapa → mop_geo.js (manual > contratos SAFI > ArcGIS > aeródromo).
+Avisa si el Excel parece desactualizado o si Contratos_SAFI.json se pidió con el Excel de otro
+mes (con --sin-descargas), y al final sube la versión de caché de los archivos que cambiaron.
 
 Uso:  python scripts/actualizar_mop.py [--sin-descargas]
       --sin-descargas  no descarga fichas IDI ni el ArcGIS del MOP (usa lo que ya está en disco)
@@ -61,15 +63,17 @@ def revisar_excel(act):
 
 def revisar_capas(act):
     src = _mop_source()
-    for prefijo in ('Contratos_MOP_Linea', 'Contratos_MOP_Punto'):
-        fecha = _capa_mas_reciente('Contratos_MOP', prefijo)
-        if not fecha:
-            act.aviso(f"No hay capa {prefijo} en Mapas vectoriales/MOP/Contratos_MOP: el mapa queda solo con ArcGIS")
-        elif fecha[:2] != (src['year'], src['month']):
-            act.aviso(f"La capa {prefijo} es del {fecha[2]:02d}-{fecha[1]:02d}-{fecha[0]} y el Excel de {src['label']}: "
-                      f"copiar la del mes a Mapas vectoriales/MOP/Contratos_MOP para que el mapa no quede desfasado")
+    safi = os.path.join(MOP_MAPS_DIR, 'Contratos_SAFI.json')
+    if not os.path.exists(safi):
+        act.aviso("No hay Contratos_SAFI.json: el mapa queda sin las geometrías de los contratos (correr sin --sin-descargas)")
+    else:
+        with open(safi, encoding='utf-8') as f:
+            excel = json.loads(f.readline().split(', "features"')[0] + '}').get('excel', {})
+        if (excel.get('anio'), excel.get('mes')) != (src['year'], src['month']):
+            act.aviso(f"Contratos_SAFI.json se pidió con el Excel de {excel.get('label')} y el Excel es de {src['label']}: "
+                      f"faltan las geometrías de los contratos nuevos (correr sin --sin-descargas)")
         else:
-            print(f"Capa {prefijo}: {fecha[2]:02d}-{fecha[1]:02d}-{fecha[0]} (mismo mes del Excel)")
+            print(f"Contratos_SAFI.json: pedido con el Excel de {src['label']}")
     aero = _capa_mas_reciente('Red_Aeroportuaria', 'Red_Aeroportuaria')
     if aero:
         print(f"Capa Red_Aeroportuaria: {aero[2]:02d}-{aero[1]:02d}-{aero[0]}")
@@ -106,7 +110,8 @@ def pasos(act):
     if act.descargas:
         from etl import mop_arcgis
         act.correr('MOP: geometrías del ArcGIS del MOP (MOP_line.json, MOP_point.json)', mop_arcgis.descargar)
-    act.correr('MOP: revisar capas Contratos_MOP y Red_Aeroportuaria', lambda: revisar_capas(act))
+        act.correr('MOP: geometrías de los contratos SAFI (Contratos_SAFI.json)', mop_arcgis.descargar_contratos)
+    act.correr('MOP: revisar Contratos_SAFI y Red_Aeroportuaria', lambda: revisar_capas(act))
     act.correr('MOP: mapa (mop_geo.js)', 'mop_mapa')
 
 

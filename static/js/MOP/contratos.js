@@ -10,7 +10,8 @@
 // scripts/etl/mop_datos.py desde el mismo Excel mensual que MOP_DATA), un
 // registro por contrato: { bip, cod, nombre, estado, tipo, gasto, an, fl, fa,
 // fi, ft (fechas AAAA-MM-DD), po (presupuesto oficial), mv (monto vigente), ct,
-// rut (contratista; null si es genérico), av (% ejecución), m (12 meses), ar
+// rut (contratista; null si es genérico o si el Excel no trae RUT, como desde
+// octubre 2026: entonces se agrupa por nombre), av (% ejecución), m (12 meses), ar
 // (arrastre al año siguiente) }. Montos en M$ (miles de pesos). En `m`, hasta el
 // mes de cierre (MOP_CONTRATOS.mes) son pagos y desde ahí, lo programado. Pesa
 // ~2,4 MB, así que se carga recién al abrir "Contratos y contratistas".
@@ -31,18 +32,22 @@ const MOP_VIEWS_SIN_PANEL = ['historica'];
 // Vistas con datos propios, que se cargan al abrirlas: [variable global, archivo]
 // (la de costos usa solo MOP_DATA)
 const MOP_VIEW_DATA = {
-    contratos: ['MOP_CONTRATOS', 'static/data/mop_contratos.js?v=20261029_1'],
-    historica: ['MOP_HISTORICO', 'static/data/mop_historico.js?v=20261104_1'],
+    contratos: ['MOP_CONTRATOS', 'static/data/mop_contratos.js?v=20261218_1618'],
+    historica: ['MOP_HISTORICO', 'static/data/mop_historico.js?v=20261218_1618'],
 };
-// Estados en el orden del ciclo del contrato ("Nulo" no se muestra)
-const MOP_ESTADOS = ['Por Licitar', 'En Licitación', 'En Adjudicación', 'Adjudicado', 'En Ejecución', 'Terminado'];
+// Estados en el orden del ciclo del contrato ("Nulo" no se muestra). "Modificación de
+// Contrato" (desde octubre 2026) es un contrato en ejecución con una modificación de monto
+// o plazo en trámite: va en su propia barra, pero el KPI "En ejecución" lo suma
+const MOP_ESTADOS = ['Por Licitar', 'En Licitación', 'En Adjudicación', 'Adjudicado', 'En Ejecución', 'Modificación de Contrato', 'Terminado'];
+const MOP_ESTADOS_EJECUCION = ['En Ejecución', 'Modificación de Contrato'];
 const MOP_ESTADO_LABELS = {
     'Por Licitar': 'Por licitar', 'En Licitación': 'En licitación', 'En Adjudicación': 'En adjudicación',
-    'Adjudicado': 'Adjudicado', 'En Ejecución': 'En ejecución', 'Terminado': 'Terminado',
+    'Adjudicado': 'Adjudicado', 'En Ejecución': 'En ejecución', 'Modificación de Contrato': 'En modificación',
+    'Terminado': 'Terminado',
 };
 const MOP_ESTADO_COLORS = {
     'Por Licitar': '#9fd1f6', 'En Licitación': '#2ea3f2', 'En Adjudicación': '#0c71c3',
-    'Adjudicado': '#1e4f65', 'En Ejecución': '#001c41', 'Terminado': '#6b7280',
+    'Adjudicado': '#1e4f65', 'En Ejecución': '#001c41', 'Modificación de Contrato': '#2d717c', 'Terminado': '#6b7280',
 };
 const MOP_TIPO_LABELS = {
     'Propuesta publica': 'Propuesta pública', 'Trato directo': 'Trato directo',
@@ -296,9 +301,11 @@ function mopRenderContratos() {
         row.monto += mopMontoContrato(c);
     });
     const montoTotal = contratos.reduce((s, c) => s + mopMontoContrato(c), 0);
-    const licitar = ['Por Licitar', 'En Licitación'].reduce((acc, e) => ({ n: acc.n + porEstado[e].n, monto: acc.monto + porEstado[e].monto }), { n: 0, monto: 0 });
+    const sumaEstados = (lista) => lista.reduce((acc, e) => ({ n: acc.n + porEstado[e].n, monto: acc.monto + porEstado[e].monto }), { n: 0, monto: 0 });
+    const licitar = sumaEstados(['Por Licitar', 'En Licitación']);
+    const ejecucion = sumaEstados(MOP_ESTADOS_EJECUCION);
 
-    // Contratistas: por RUT, solo los contratos con contratista (sin los genéricos)
+    // Contratistas: por RUT (o por nombre si no lo hay), solo los contratos con contratista (sin los genéricos)
     const porContratista = {};
     contratos.filter(c => c.ct).forEach(c => {
         const key = c.rut || c.ct;
@@ -312,8 +319,8 @@ function mopRenderContratos() {
 
     mopSetText('mop-ct-kpi-total', mopFmt(contratos.length));
     mopSetText('mop-ct-kpi-total-sub', `${mopFmtInversionCompact(montoTotal)} en monto vigente o presupuesto`);
-    mopSetText('mop-ct-kpi-ejecucion', mopFmt(porEstado['En Ejecución'].n));
-    mopSetText('mop-ct-kpi-ejecucion-sub', `${mopFmtInversionCompact(porEstado['En Ejecución'].monto)} en monto vigente`);
+    mopSetText('mop-ct-kpi-ejecucion', mopFmt(ejecucion.n));
+    mopSetText('mop-ct-kpi-ejecucion-sub', `${mopFmtInversionCompact(ejecucion.monto)} en monto vigente`);
     mopSetText('mop-ct-kpi-licitar', mopFmt(licitar.n));
     mopSetText('mop-ct-kpi-licitar-sub', `${mopFmtInversionCompact(licitar.monto)} en presupuesto oficial`);
     mopSetText('mop-cs-kpi-total', mopFmt(contratistas.length));

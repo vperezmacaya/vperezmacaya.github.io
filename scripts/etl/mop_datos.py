@@ -19,18 +19,20 @@ def mop_etapas(values):
 
 
 def mop_region(raw):
-    """Nombre oficial de la región ('del Biobío' -> 'Biobío', 'de los Lagos' -> 'Los Lagos'); 'Interregional' queda igual."""
+    """Nombre oficial de la región ('del Biobío' o 'Región del Biobío' -> 'Biobío', 'de los Lagos' -> 'Los Lagos');
+    'Interregional' queda igual."""
     norm = lambda s: re.sub(r'[^a-z0-9 ]', ' ', unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()).split()
-    first = lambda words: next((w for w in words if w not in ('de', 'del', 'la', 'los')), '')
+    first = lambda words: next((w for w in words if w not in ('region', 'de', 'del', 'la', 'los')), '')
     key = first(norm(raw))
     return next((r for r in MOP_REGIONES if first(norm(r)) == key), str(raw).strip())
 
 
 def mop_file_period(path):
-    """(año, mes) del cierre que informa el archivo: celda 'Mes:' del encabezado o, si falta, el nombre del archivo."""
+    """(año, mes) del cierre que informa el archivo: celda 'Mes:' del encabezado (hasta septiembre 2026),
+    celda 'Cierre de <mes> de <año>' (desde octubre 2026) o, si faltan, el nombre del archivo."""
     head = pd.read_excel(path, header=None, nrows=6)
     cells = [str(v).strip() for v in head.values.ravel() if pd.notna(v) and str(v).strip()]
-    texts = [c for i, c in enumerate(cells) if i and cells[i - 1].lower().startswith('mes')]
+    texts = [c for i, c in enumerate(cells) if (i and cells[i - 1].lower().startswith('mes')) or c.lower().startswith('cierre de')]
     for text in texts + [os.path.basename(path)]:
         m = re.search(r'(' + '|'.join(MOP_MESES) + r')\D{0,6}(20\d{2})', text.lower())
         if m:
@@ -38,13 +40,44 @@ def mop_file_period(path):
     return None
 
 
+MOP_MESES_COLS = [m.upper() for m in MOP_MESES]
+# Desde octubre 2026 el Excel trae otros nombres de columna (la hoja "Glosario" da el
+# nombre anterior de cada una): se traducen a los de antes, que son los que usa este paso.
+# Los montos llevan además la unidad entre paréntesis ("(M$ 2026)", "(M$)"), que se quita.
+MOP_COLUMNAS_ANTERIORES = {
+    'Código BIP': 'Bip', 'Región IDI': 'Reg Proyecto', 'Provincia IDI': 'Provincia', 'Comuna IDI': 'Comuna',
+    'Región Contrato': 'Región contrato', 'Ítem': 'Item', 'Nombre Iniciativa': 'Nombre IDI',
+    'Centro de Gestión': 'Centro gestión', 'Código Contrato': 'Cod Contrato', 'Nuevo / Arrastre': 'A/N',
+    'Clasificación de Inversión': 'Clasificacion', 'Código Mercado Público': 'Id Chilecompra',
+    'Tipo de Contratación': 'Tipo Contratación', 'Fecha Licitación': 'F Licitación',
+    'Fecha Apertura Económica': 'F Apertura', 'Fecha Resolución de Adjudicación': 'F Resolución de Adjudicación',
+    'Fecha Trámite': 'F Trámite', 'Fecha Inicio': 'F Inicio', 'Fecha Término': 'F Término',
+    'Tipo de Reajuste': 'Tipo Reajuste', 'Presupuesto Oficial Contrato': 'Presupuesto oficial',
+    'Contratista': 'Nombre Contratista', 'Avance Físico': '% ejecución', 'Tipo de Gasto': 'Tipo de gasto',
+}
+
+
+def mop_columna_anterior(name):
+    """Nombre de columna del formato hasta septiembre 2026 ('Arrastre 2027 (M$ 2026)' -> 'Arrastre Año Siguiente')."""
+    name = re.sub(r'\s*\(M\$[^)]*\)$', '', name).strip()
+    if name.upper() in MOP_MESES_COLS:
+        return name.upper()
+    if re.fullmatch(r'Arrastre \d{4}', name):
+        return 'Arrastre Año Siguiente'
+    if re.fullmatch(r'Total \d{4} \(Pagado \+ Programado\)', name):
+        return 'Programado + pagado año'
+    return MOP_COLUMNAS_ANTERIORES.get(name, name)
+
+
 def mop_read_iniciativas(path):
-    """Tabla de contratos del Excel (la fila de encabezados es la que trae la columna 'Bip').
-    Las últimas columnas ("Arrastre Año Siguiente", "Saldo", "Tipo de gasto") no traen
+    """Tabla de contratos del Excel (la fila de encabezados es la que trae la columna 'Bip' o
+    'Código BIP'), con los nombres de columna del formato hasta septiembre 2026. En ese formato,
+    las últimas columnas ("Arrastre Año Siguiente", "Saldo", "Tipo de gasto") no traen
     nombre en esa fila sino en la de grupos de encima: se nombran con el texto más
-    cercano hacia arriba."""
+    cercano hacia arriba. El "Avance Físico" del formato nuevo viene como fracción (0,4039)
+    y se pasa a porcentaje, como el "% ejecución" de antes."""
     raw = pd.read_excel(path, header=None)
-    hdr = next(i for i in range(min(40, len(raw))) if any(str(v).strip() == 'Bip' for v in raw.iloc[i]))
+    hdr = next(i for i in range(min(40, len(raw))) if any(str(v).strip() in ('Bip', 'Código BIP') for v in raw.iloc[i]))
     df = raw.iloc[hdr + 1:].reset_index(drop=True)
     names = []
     for j, c in enumerate(raw.iloc[hdr]):
@@ -53,13 +86,18 @@ def mop_read_iniciativas(path):
             above = [raw.iat[i, j] for i in range(hdr - 1, -1, -1) if pd.notna(raw.iat[i, j]) and str(raw.iat[i, j]).strip()]
             name = str(above[0]).strip() if above else f'col_{j}'
         names.append(name)
-    df.columns = names
+    fraccion = 'Avance Físico' in names
+    df.columns = [mop_columna_anterior(n) for n in names]
+    if fraccion:
+        df['% ejecución'] = pd.to_numeric(df['% ejecución'], errors='coerce') * 100
     return df
 
 
-MOP_MESES_COLS = [m.upper() for m in MOP_MESES]
-# Contratistas genéricos del Excel (gastos con varios proveedores, expropiaciones o sin adjudicar)
-MOP_CONTRATISTAS_GENERICOS = {'', 'VARIOS PROVEEDORES', 'VARIOS EXPROPIADOS'}
+# Contratistas genéricos del Excel (gastos con varios proveedores, expropiaciones, sin
+# adjudicar) y, desde octubre 2026, los que no se publican por ser personas naturales o
+# sucesiones (Ley 21.719): no se cuentan como contratistas porque juntarían a varios
+MOP_CONTRATISTAS_GENERICOS = {'', 'VARIOS PROVEEDORES', 'VARIOS EXPROPIADOS', 'SIN REGISTRO',
+                              'PERSONA NATURAL (DATO RESERVADO)', 'SUCESIÓN (DATO RESERVADO)'}
 
 
 def mop_contratos_payload(df, latest):
@@ -76,10 +114,12 @@ def mop_contratos_payload(df, latest):
         d = pd.to_datetime(v, errors='coerce')
         return None if pd.isna(d) else d.strftime('%Y-%m-%d')
 
+    # Desde octubre 2026 el Excel no trae el RUT del contratista: se agrupan por nombre (rut null)
+    con_rut = 'Rut Contratista' in df.columns
     contratos = []
     for _, r in df.iterrows():
         contratista = txt(r.get('Nombre Contratista'))
-        generico = contratista.upper() in MOP_CONTRATISTAS_GENERICOS or txt(r.get('Rut Contratista')) in ('', '1-9')
+        generico = contratista.upper() in MOP_CONTRATISTAS_GENERICOS or (con_rut and txt(r.get('Rut Contratista')) in ('', '1-9'))
         cod = pd.to_numeric(r.get('Cod Contrato'), errors='coerce')
         contratos.append({
             'bip': r['Bip'],
@@ -96,7 +136,7 @@ def mop_contratos_payload(df, latest):
             'po': round(num(r.get('Presupuesto oficial'))),
             'mv': round(num(r.get('Monto Vigente Contrato'))),
             'ct': None if generico else contratista,
-            'rut': None if generico else txt(r.get('Rut Contratista')),
+            'rut': None if generico or not con_rut else txt(r.get('Rut Contratista')),
             'av': round(num(r.get('% ejecución')), 1),
             'm': [round(num(r.get(m))) for m in MOP_MESES_COLS],
             'ar': round(num(r.get('Arrastre Año Siguiente'))),

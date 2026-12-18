@@ -27,7 +27,7 @@ DGC_SIMPLIFY_TOLERANCE_M = 0.5
 # zoom útil. El mapa muestra una región o un proyecto a la vez, así que la
 # cantidad de vértices no traba el dibujo (con 10 m eran ~2 MB, fiel hasta zoom 14).
 MOP_SIMPLIFY_TOLERANCE_M = 1
-# Líneas de la capa Contratos_MOP de proyectos con más de MOP_CONTRATOS_NETWORK_KM
+# Líneas de los contratos SAFI (Contratos_SAFI.json) de proyectos con más de MOP_CONTRATOS_NETWORK_KM
 # en total: las conservaciones de caminos traen la red vial de una provincia o
 # región entera (cientos o miles de km, en muchos contratos y tramos), así que se
 # simplifican más; a la escala en que se ve una red así la diferencia no se nota.

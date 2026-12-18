@@ -7,7 +7,7 @@ from etl.comun_datos import *  # noqa: F401,F403  rutas, fotos y utilidades
 # <mes> <año>" (planeamiento.mop.gob.cl). Se usa el más reciente de la carpeta;
 # cada fila del Excel es un contrato y los proyectos se agrupan por código BIP.
 # Por ahora la carpeta tiene los cierres de diciembre 2021-2024, los meses de 2025
-# y el de septiembre 2026 (el más reciente, el que se usa)
+# y los de septiembre y octubre 2026 (el más reciente, el que se usa)
 MOP_INICIATIVAS_DIR = os.path.join(DATA_DIR, 'MOP', 'Iniciativas programadas y en ejecucion')
 MOP_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
              'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
