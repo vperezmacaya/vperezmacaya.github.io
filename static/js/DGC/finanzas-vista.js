@@ -153,9 +153,8 @@ function renderFinanzasVista(lista) {
     const sum = (arr, k) => arr.reduce((t, s) => t + (s.c[k] || 0), 0);
 
     // ── KPI del último año cerrado ──────────────────────────────────────────
-    const perdidas = conAnio.filter(s => s.c.utilidad != null && s.c.utilidad < 0).length;
-    dgcFvSetText('kpi-fv-ingresos-label', `Ingresos ${anio} (MM UF)`);
-    dgcFvSetText('kpi-fv-utilidad-label', `Utilidad ${anio} (MM UF)${perdidas ? ` · ${perdidas} con pérdida` : ''}`);
+    dgcFvSetText('kpi-fv-ingresos-label', `Ingresos totales ${anio} (MM UF)`);
+    dgcFvSetText('kpi-fv-utilidad-label', `Utilidades totales ${anio} (MM UF)`);
     dgcFvSetText('kpi-fv-sociedades-label', `Sociedades con EEFF ${anio}`);
     dgcFvSetText('kpi-fv-ingresos', conAnio.length ? dgcFvFmt(sum(conAnio, 'ingresos')) : '–');   // unidad en la etiqueta
     dgcFvSetText('kpi-fv-utilidad', conAnio.length ? dgcFvFmt(sum(conAnio, 'utilidad')) : '–');
