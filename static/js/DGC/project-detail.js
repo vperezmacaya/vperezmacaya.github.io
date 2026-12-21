@@ -21,7 +21,7 @@ function dgcFichaCompleta(on) {
         btn.title = txt;
         btn.setAttribute('aria-label', txt);
     }
-    // El gráfico y la tabla de Finanzas cambian de ancho
+    // El gráfico y la tabla de Estados Financieros cambian de ancho
     const fin = document.getElementById('dgc-ficha-panel-finanzas');
     if (fin && !fin.hidden) requestAnimationFrame(dgcFinanzasAlMostrar);
 }
@@ -49,7 +49,7 @@ function dgcSetupFichaCompleta() {
     }, true);
 }
 
-// Pestaña abierta de la ficha (General, Oferentes, Tarifas, Finanzas). Se conserva al
+// Pestaña abierta de la ficha (General, Oferentes, Tarifas, Estados Financieros). Se conserva al
 // pasar de una ficha a otra; si la nueva no la tiene (Tarifas), se abre General.
 let dgcFichaTab = 'general';
 
@@ -233,7 +233,7 @@ async function dgcRenderDetailContent(cleanCode) {
 
     // Estados financieros y tarifas no van en la carga inicial (dgcCargarDatos, DGC/utils.js):
     // casi siempre ya llegaron en segundo plano; si no, la ficha los espera. Si fallan, se dibuja
-    // igual (Finanzas avisa y sin tarifas no hay pestaña Tarifas).
+    // igual (Estados Financieros avisa y sin tarifas no hay pestaña Tarifas).
     if (!dgcDatosListos('cmf') || !dgcDatosListos('tarifas')) {
         dgcFichaCargando();
         try {
@@ -397,17 +397,17 @@ function renderProjectDetailBody(cleanCode, item) {
     // concesiones con tabla de peajes (dgc_tarifas.js).
     const tarifasHTML = dgcTarifasHTML(cleanCode, item);
     const tabs = [
-        { id: 'general', label: 'General', icon: 'file-text' },
-        { id: 'oferentes', label: 'Oferentes', icon: 'users', badge: biddersList.length || '' },
-        tarifasHTML ? { id: 'tarifas', label: 'Tarifas', icon: 'coins' } : null,
-        { id: 'finanzas', label: 'Finanzas', icon: 'landmark' },
+        { id: 'general', label: 'General' },
+        { id: 'oferentes', label: 'Oferentes', badge: biddersList.length || '' },
+        tarifasHTML ? { id: 'tarifas', label: 'Tarifas' } : null,
+        { id: 'finanzas', label: 'Estados Financieros' },
     ].filter(Boolean);
     const activeTab = tabs.some(t => t.id === dgcFichaTab) ? dgcFichaTab : 'general';
     const tabBar = tabs.map(t => `
         <button type="button" class="dgc-seg-btn${t.id === activeTab ? ' active' : ''}" role="tab"
             id="dgc-ficha-tab-${t.id}" aria-controls="dgc-ficha-panel-${t.id}"
             aria-selected="${t.id === activeTab}" tabindex="${t.id === activeTab ? 0 : -1}" data-tab="${t.id}">
-            <i data-lucide="${t.icon}"></i><span>${t.label}</span>${t.badge ? `<span class="dgc-ficha-tab-badge">${t.badge}</span>` : ''}
+            <span>${t.label}</span>${t.badge ? `<span class="dgc-ficha-tab-badge">${t.badge}</span>` : ''}
         </button>`).join('');
     const panel = (id, html) => `
         <div class="dgc-ficha-panel" id="dgc-ficha-panel-${id}" role="tabpanel" aria-labelledby="dgc-ficha-tab-${id}"

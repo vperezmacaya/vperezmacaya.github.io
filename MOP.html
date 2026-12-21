@@ -63,10 +63,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
     <!-- Shared stylesheet (navbar, footer, panel-card, forms, etc.) -->
-    <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/mop_addons.css?v=20261120_mop3">
-    <!-- Chart.js (gráficos de Análisis del panel izquierdo) -->
+    <link rel="stylesheet" href="static/css/styles.css?v=20261221_sni">
+    <link rel="stylesheet" href="static/css/mop_addons.css?v=20261221_columnas2">
+    <!-- Chart.js (gráficos de las vistas de costos, contratos e inversión histórica) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
+    <!-- SheetJS: exportar a Excel (MOP/export.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Proyectos MOP: Excel de Iniciativas programadas y en ejecución más reciente (scripts/actualizar_mop.py) -->
     <script src="static/data/mop_data.js?v=20261218_1618"></script>
     <script src="static/data/mop_geo.js?v=20261218_1733"></script>
@@ -121,40 +123,37 @@
         </div>
 
         <!-- ═══════════════════════════════ MAIN CONTENT -->
-        <main class="dashboard-content">
+        <main class="dashboard-content catlec-a-ras">
 
             <div class="mop-grid catlec-resizable-grid" id="mop-dashboard-grid">
 
                 <!-- ─── PANEL IZQUIERDO: búsqueda y filtros (static/js/MOP/main.js) ── -->
                 <section class="left-panel left-panel-scroll">
-                    <div class="panel-card panel-card-filters" style="padding: 0.55rem 0.75rem; gap: 0.35rem; position: relative; z-index: 50; overflow: visible; flex-shrink: 0;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">
-                            <h2 class="panel-title" style="border: none; padding: 0; margin: 0; font-size: 0.8rem;">
-                                <i data-lucide="sliders-horizontal" style="width: 14px; height: 14px;"></i>
-                                Filtros & Búsqueda
-                            </h2>
-                        </div>
+                    <!-- Filtros y búsqueda: columna pegada al borde izquierdo (.catlec-filtros, styles.css) -->
+                    <div class="panel-card panel-card-filters catlec-filtros">
+                        <h2 class="panel-title catlec-filtros-titulo">
+                            <i data-lucide="sliders-horizontal" style="width: 16px; height: 16px;"></i>
+                            Filtros & Búsqueda
+                        </h2>
 
-                        <div class="form-group" style="gap: 0.15rem;">
-                            <label class="form-label" for="mop-search-input" style="font-size: 0.7rem;">Buscar Proyecto / Código BIP</label>
+                        <div class="form-group catlec-filtros-grupo">
+                            <label class="form-label" for="mop-search-input">Buscar Proyecto / Código BIP</label>
                             <div class="search-wrapper">
-                                <i data-lucide="search" style="width: 13px; height: 13px;"></i>
-                                <input type="text" id="mop-search-input" class="form-input" placeholder="Nombre o código BIP..."
-                                    style="padding: 0.3rem 0.55rem 0.3rem 1.8rem; font-size: 0.76rem;">
+                                <i data-lucide="search" style="width: 14px; height: 14px;"></i>
+                                <input type="text" id="mop-search-input" class="form-input" placeholder="Nombre o código BIP...">
                             </div>
                         </div>
 
-                        <div class="form-group" style="gap: 0.15rem; position: relative; z-index: 50;">
-                            <label class="form-label" style="font-size: 0.7rem;">Servicio MOP</label>
+                        <div class="form-group catlec-filtros-grupo">
+                            <label class="form-label">Servicio MOP</label>
                             <div class="custom-multiselect" id="mop-servicio-multiselect-container">
-                                <button type="button" class="form-input multiselect-trigger" id="mop-servicio-multiselect-btn"
-                                    style="padding: 0.3rem 0.55rem; font-size: 0.76rem;">
+                                <button type="button" class="form-input multiselect-trigger" id="mop-servicio-multiselect-btn">
                                     <span id="mop-servicio-multiselect-text">Todos los servicios</span>
                                     <i data-lucide="chevron-down" style="width: 13px; height: 13px; margin-left: 0.35rem; flex-shrink: 0;"></i>
                                 </button>
                                 <div class="multiselect-dropdown" id="mop-servicio-multiselect-dropdown">
                                     <div class="multiselect-actions">
-                                        <label class="multiselect-option select-all-option" style="padding: 0.2rem 0; font-weight: 700;">
+                                        <label class="multiselect-option select-all-option">
                                             <input type="checkbox" id="mop-servicio-check-all">
                                             <span>(Seleccionar Todos)</span>
                                         </label>
@@ -164,17 +163,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group" style="gap: 0.15rem; position: relative; z-index: 40;">
-                            <label class="form-label" style="font-size: 0.7rem;">Región</label>
+                        <div class="form-group catlec-filtros-grupo">
+                            <label class="form-label">Región</label>
                             <div class="custom-multiselect" id="mop-region-multiselect-container">
-                                <button type="button" class="form-input multiselect-trigger" id="mop-region-multiselect-btn"
-                                    style="padding: 0.3rem 0.55rem; font-size: 0.76rem;">
+                                <button type="button" class="form-input multiselect-trigger" id="mop-region-multiselect-btn">
                                     <span id="mop-region-multiselect-text">Todas las regiones</span>
                                     <i data-lucide="chevron-down" style="width: 13px; height: 13px; margin-left: 0.35rem; flex-shrink: 0;"></i>
                                 </button>
                                 <div class="multiselect-dropdown" id="mop-region-multiselect-dropdown">
                                     <div class="multiselect-actions">
-                                        <label class="multiselect-option select-all-option" style="padding: 0.2rem 0; font-weight: 700;">
+                                        <label class="multiselect-option select-all-option">
                                             <input type="checkbox" id="mop-region-check-all">
                                             <span>(Seleccionar Todas)</span>
                                         </label>
@@ -184,17 +182,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group" style="gap: 0.15rem; position: relative; z-index: 30;">
-                            <label class="form-label" style="font-size: 0.7rem;">Etapa</label>
+                        <div class="form-group catlec-filtros-grupo">
+                            <label class="form-label">Etapa</label>
                             <div class="custom-multiselect" id="mop-etapa-multiselect-container">
-                                <button type="button" class="form-input multiselect-trigger" id="mop-etapa-multiselect-btn"
-                                    style="padding: 0.3rem 0.55rem; font-size: 0.76rem;">
+                                <button type="button" class="form-input multiselect-trigger" id="mop-etapa-multiselect-btn">
                                     <span id="mop-etapa-multiselect-text">Todas las etapas</span>
                                     <i data-lucide="chevron-down" style="width: 13px; height: 13px; margin-left: 0.35rem; flex-shrink: 0;"></i>
                                 </button>
                                 <div class="multiselect-dropdown" id="mop-etapa-multiselect-dropdown">
                                     <div class="multiselect-actions">
-                                        <label class="multiselect-option select-all-option" style="padding: 0.2rem 0; font-weight: 700;">
+                                        <label class="multiselect-option select-all-option">
                                             <input type="checkbox" id="mop-etapa-check-all">
                                             <span>(Seleccionar Todas)</span>
                                         </label>
@@ -204,17 +201,16 @@
                             </div>
                         </div>
 
-                        <div class="form-group" style="gap: 0.15rem; position: relative; z-index: 20;">
-                            <label class="form-label" style="font-size: 0.7rem;">Ítem</label>
+                        <div class="form-group catlec-filtros-grupo">
+                            <label class="form-label">Ítem</label>
                             <div class="custom-multiselect" id="mop-item-multiselect-container">
-                                <button type="button" class="form-input multiselect-trigger" id="mop-item-multiselect-btn"
-                                    style="padding: 0.3rem 0.55rem; font-size: 0.76rem;">
+                                <button type="button" class="form-input multiselect-trigger" id="mop-item-multiselect-btn">
                                     <span id="mop-item-multiselect-text">Todos los ítems</span>
                                     <i data-lucide="chevron-down" style="width: 13px; height: 13px; margin-left: 0.35rem; flex-shrink: 0;"></i>
                                 </button>
                                 <div class="multiselect-dropdown" id="mop-item-multiselect-dropdown">
                                     <div class="multiselect-actions">
-                                        <label class="multiselect-option select-all-option" style="padding: 0.2rem 0; font-weight: 700;">
+                                        <label class="multiselect-option select-all-option">
                                             <input type="checkbox" id="mop-item-check-all">
                                             <span>(Seleccionar Todos)</span>
                                         </label>
@@ -224,47 +220,24 @@
                             </div>
                         </div>
 
-                        <button class="btn-reset" id="mop-btn-reset"
-                            style="padding: 0.28rem 0.4rem; font-size: 0.72rem; justify-content: center; width: 100%; margin-top: 0.15rem;">
-                            <i data-lucide="rotate-ccw" style="width: 12px; height: 12px;"></i>
-                            Restablecer Filtros
-                        </button>
-                    </div>
-
-                    <!-- Análisis: proyectos por servicio y por etapa (según los filtros activos) -->
-                    <div class="panel-card panel-card-analytics"
-                        style="padding: 0.55rem 0.75rem; gap: 0.3rem; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
-                        <h2 class="panel-title"
-                            style="font-size: 0.8rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.1rem;">
-                            <i data-lucide="pie-chart" style="width: 14px; height: 14px; color: var(--primary);"></i>
-                            Análisis
-                        </h2>
-
-                        <div style="flex: 1; display: flex; flex-direction: column; gap: 0.15rem;">
-                            <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">
-                                Proyectos por servicio
-                            </div>
-                            <div style="flex: 1; min-height: 0; display: flex; align-items: center; gap: 0.4rem; position: relative;">
-                                <div style="width: 72px; height: 72px; min-width: 72px; flex-shrink: 0; position: relative; margin: auto 0;">
-                                    <canvas id="chart-mop-servicio"></canvas>
-                                </div>
-                                <div id="mopServicioChartLegend"
-                                    style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.05rem; overflow: hidden;">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div style="flex: 1; display: flex; flex-direction: column; gap: 0.15rem; border-top: 1px solid var(--border-color); padding-top: 0.3rem;">
-                            <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">
-                                Proyectos por etapa
-                            </div>
-                            <div style="flex: 1; min-height: 0; display: flex; align-items: center; gap: 0.4rem; position: relative;">
-                                <div style="width: 72px; height: 72px; min-width: 72px; flex-shrink: 0; position: relative; margin: auto 0;">
-                                    <canvas id="chart-mop-etapa"></canvas>
-                                </div>
-                                <div id="mopEtapaChartLegend"
-                                    style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.05rem; overflow: hidden;">
-                                </div>
+                        <!-- Restablecer y exportar (exportaciones en MOP/export.js) -->
+                        <div class="catlec-filtros-acciones">
+                            <button class="btn-reset" id="mop-btn-reset">
+                                <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+                                Restablecer Filtros
+                            </button>
+                            <span class="form-label catlec-filtros-exportar">Exportar a:</span>
+                            <div class="catlec-filtros-descargas">
+                                <button class="btn-reset" id="mop-btn-export-excel"
+                                    title="Descargar en Excel (.xlsx) los proyectos que dejan los filtros">
+                                    <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px;"></i>
+                                    Excel
+                                </button>
+                                <button class="btn-reset" id="mop-btn-export-geojson"
+                                    title="Descargar en GeoJSON los trazados y ubicaciones de los proyectos que dejan los filtros">
+                                    <i data-lucide="map-pin" style="width: 14px; height: 14px;"></i>
+                                    GeoJSON
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -297,29 +270,34 @@
                 <!-- ─── TABLA DE PROYECTOS (nombres, un proyecto por código BIP) ── -->
                 <section class="right-panel results-panel" id="mop-right-panel">
                     <div class="mop-table-view" data-mop-view="resumen">
-                        <div class="mop-kpi-row" aria-label="Indicadores Clave">
-                            <div class="card-kpi" id="kpi-total-projects">
-                                <div class="kpi-icon"><i data-lucide="file-text"></i></div>
-                                <div class="kpi-val-container">
-                                    <span class="kpi-label">Proyectos Totales</span>
-                                    <span class="kpi-value" id="kpi-val-projects">—</span>
-                                    <span class="mop-kpi-sub" id="kpi-sub-projects"></span>
+                        <!-- Resumen: los KPI bajo un título. En celular, MOP/vista-movil.js lleva
+                             solo .mop-kpi-row al panel "Resumen" -->
+                        <div class="panel-card catlec-resumen">
+                            <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                            <div class="mop-kpi-row" aria-label="Indicadores Clave">
+                                <div class="card-kpi" id="kpi-total-projects">
+                                    <div class="kpi-icon"><i data-lucide="file-text"></i></div>
+                                    <div class="kpi-val-container">
+                                        <span class="kpi-label">Proyectos Totales</span>
+                                        <span class="kpi-value" id="kpi-val-projects">—</span>
+                                        <span class="mop-kpi-sub" id="kpi-sub-projects"></span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="card-kpi" id="kpi-en-ejecucion">
-                                <div class="kpi-icon"><i data-lucide="activity"></i></div>
-                                <div class="kpi-val-container">
-                                    <span class="kpi-label">Proyectos en Ejecución</span>
-                                    <span class="kpi-value" id="kpi-val-ejecucion">—</span>
-                                    <span class="mop-kpi-sub" id="kpi-sub-ejecucion"></span>
+                                <div class="card-kpi" id="kpi-en-ejecucion">
+                                    <div class="kpi-icon"><i data-lucide="activity"></i></div>
+                                    <div class="kpi-val-container">
+                                        <span class="kpi-label">Proyectos en Ejecución</span>
+                                        <span class="kpi-value" id="kpi-val-ejecucion">—</span>
+                                        <span class="mop-kpi-sub" id="kpi-sub-ejecucion"></span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="card-kpi" id="kpi-inversion">
-                                <div class="kpi-icon"><i data-lucide="banknote"></i></div>
-                                <div class="kpi-val-container">
-                                    <span class="kpi-label">Costo Total ($)</span>
-                                    <span class="kpi-value" id="kpi-val-inversion">—</span>
-                                    <span class="mop-kpi-sub" id="kpi-sub-inversion"></span>
+                                <div class="card-kpi" id="kpi-inversion">
+                                    <div class="kpi-icon"><i data-lucide="banknote"></i></div>
+                                    <div class="kpi-val-container">
+                                        <span class="kpi-label">Costo Total ($)</span>
+                                        <span class="kpi-value" id="kpi-val-inversion">—</span>
+                                        <span class="mop-kpi-sub" id="kpi-sub-inversion"></span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -331,11 +309,9 @@
                                 <table class="data-table mop-data-table">
                                     <thead>
                                         <tr>
-                                            <th class="sortable" data-sort="bip">Código BIP</th>
                                             <th class="sortable" data-sort="nombre">Nombre del proyecto</th>
                                             <th class="sortable" data-sort="servicio">Servicio</th>
                                             <th class="sortable" data-sort="etapa">Etapa</th>
-                                            <th class="sortable" data-sort="region">Región</th>
                                             <th class="sortable desc" data-sort="inversion" title="Costo de la etapa postulada según su ficha IDI (sección 16), en millones de pesos de 2026. En proyectos que aún no llegan a ejecución es el costo del estudio o del diseño, no el de la obra; con varias etapas, su suma">Costo etapa (MM$)</th>
                                         </tr>
                                     </thead>
@@ -608,10 +584,11 @@
     <script src="static/js/common/panel-resizer.js?v=20260924_gl2"></script>
     <script src="static/js/MOP/project-map.js?v=20261120_mop"></script>
     <script src="static/js/MOP/ficha.js?v=20261120_mop"></script>
-    <script src="static/js/MOP/main.js?v=20261218_unidades"></script>
+    <script src="static/js/MOP/main.js?v=20261221_columnas2"></script>
     <script src="static/js/MOP/contratos.js?v=20261218_mop"></script>
     <script src="static/js/MOP/historica.js?v=20261218_unidades"></script>
-    <script src="static/js/MOP/vista-movil.js?v=20261120_mop"></script>
+    <script src="static/js/MOP/export.js?v=20261221_exportar"></script>
+    <script src="static/js/MOP/vista-movil.js?v=20261221_a_ras"></script>
 
     <!-- Nav Menu JS -->
     <script src="static/js/common/nav-menu.js?v=20261120_finanzas"></script>

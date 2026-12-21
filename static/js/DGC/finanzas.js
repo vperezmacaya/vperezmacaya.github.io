@@ -189,7 +189,8 @@ function dgcFinanzasHTML(item, status) {
             `<button type="button" class="dgc-seg-btn${u === unidad ? ' active' : ''}" data-fin-unidad="${u}" aria-pressed="${u === unidad}">${texto}</button>`;
         const selector = admiteUF ? `
             <div class="dgc-fin-unidad">
-                <div class="dgc-seg" role="group" aria-label="Unidad de las cifras">
+                <span class="dgc-fin-unidad-rotulo" aria-hidden="true">Moneda</span>
+                <div class="dgc-seg" role="group" aria-label="Moneda de las cifras">
                     ${boton('clp', 'Millones de pesos nominales')}${boton('uf', 'UF')}
                 </div>
             </div>` : '';
@@ -214,7 +215,7 @@ function dgcFinScrollRecientes() {
     if (wrap) wrap.scrollLeft = wrap.scrollWidth;
 }
 
-// Al abrir la pestaña "Finanzas" de la ficha: con el panel oculto la tabla no tenía ancho
+// Al abrir la pestaña "Estados Financieros" de la ficha: con el panel oculto la tabla no tenía ancho
 // para desplazarse a los años recientes.
 function dgcFinanzasAlMostrar() {
     dgcFinScrollRecientes();

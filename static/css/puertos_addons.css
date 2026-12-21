@@ -4,11 +4,12 @@
    extraídas del <style> inline que vivía en el <head> de puertos.html. */
 
 /* ── Estilos Específicos para Puertos ────────────────────────────── */
+/* La vista ocupa el alto que deja la barra "Exportar a:" (al pie de <main>) */
 .puertos-view-wrapper {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    flex: 1 1 0;
     min-height: 0;
     padding: 0.5rem 0.65rem;
     gap: 0.5rem;
@@ -327,19 +328,26 @@
     background: linear-gradient(90deg, #e8f1f7, #3a7ca5 55%, #1d3557);
 }
 
-/* Botón de Exportar Excel (Estilo DGC.html) */
-#btn-export-excel {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(16, 185, 129, 0.35);
-    color: #10b981;
-    font-weight: 600;
+/* "Exportar a:" al pie, común a las cuatro vistas: el botón sin colores, como en
+   DGC, EFE y Metro */
+.puertos-exportar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin: 0 0.65rem 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-main);
 }
 
-#btn-export-excel:hover {
-    background: rgba(16, 185, 129, 0.28);
-    border-color: rgba(16, 185, 129, 0.6);
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+.puertos-exportar .btn-reset {
+    justify-content: center;
+    min-width: 8rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
 }
 
 /* ── Mapa de las instalaciones (Resumen de Carga; static/js/Puertos/mapa.js) ── */
@@ -536,6 +544,20 @@
         padding: 0;
         gap: 0;
         overflow-y: auto;
+    }
+
+    /* Los KPI van al panel "Resumen" (CatlecMovil): su recuadro queda vacío */
+    .puertos-view-wrapper > .puertos-resumen {
+        display: none;
+    }
+
+    /* "Exportar a:" de borde a borde, al pie de la pantalla */
+    .puertos-exportar {
+        margin: 0;
+        border: none;
+        border-top: 1px solid var(--border-color);
+        border-radius: 0;
+        box-shadow: none;
     }
 
     .puertos-view-wrapper .puertos-charts-grid {

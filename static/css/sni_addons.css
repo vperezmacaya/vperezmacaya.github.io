@@ -213,11 +213,12 @@
     border-color: var(--primary);
 }
 
-#btn-export-excel:hover {
-    background: rgba(16, 185, 129, 0.2) !important;
-    border-color: #10b981 !important;
-    color: #10b981 !important;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+/* "Exportar a:" al pie de la barra de filtros (botón sin colores, como en DGC) */
+.sni-sidebar-export-wrap {
+    flex-shrink: 0;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
 }
 
 .sni-filter-checkbox-label {
@@ -572,6 +573,11 @@
 
 @media (max-width: 768px) {
     body:has(.sni-layout) .app-footer {
+        display: none;
+    }
+
+    /* Los KPI van al panel "Resumen" (CatlecMovil): su recuadro queda vacío */
+    .sni-main-area > .sni-resumen {
         display: none;
     }
 

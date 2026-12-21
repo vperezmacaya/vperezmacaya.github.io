@@ -8,6 +8,7 @@ if (typeof Chart !== 'undefined' && Chart.defaults) {
 let appState = {
     search: '',
     selectedRegions: [],
+    excludeInterregional: false, // "Excluir interregionales" del filtro de región
     selectedSectors: [],
     selectedStatuses: [],
     page: 1,

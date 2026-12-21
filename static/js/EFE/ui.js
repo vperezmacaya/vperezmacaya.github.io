@@ -46,8 +46,7 @@ function efeRenderTable(projects) {
         tr.id = `efe-row-${index}`;
         tr.style.cursor = 'pointer';
         tr.innerHTML = `
-            <td style="width: 38%;"><strong>${proj.name || 'Sin nombre'}</strong></td>
-            <td style="width: 22%;">${efeFormatFilialCell(proj.filial)}</td>
+            <td style="width: 60%;"><strong>${proj.name || 'Sin nombre'}</strong></td>
             <td style="width: 20%; text-align: right;"><span style="font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums;">${efeFormatInvestment(proj.investment_mm_usd)}</span></td>
             <td style="width: 20%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${efeFormatStageCell(proj.stage)}</td>
         `;
@@ -111,23 +110,14 @@ function setEfeTableMode(mode) {
         card.style.display = mode === 'lines' ? '' : 'none';
     });
 
-    // Reset styles de ambos botones
-    [btnProjects, btnLines].forEach(b => {
+    // Pestaña elegida: .active (línea azul, efe_addons.css)
+    [[btnLines, 'lines'], [btnProjects, 'projects']].forEach(([b, m]) => {
         if (!b) return;
-        b.classList.remove('active');
-        b.style.background = 'transparent';
-        b.style.color = 'var(--text-secondary)';
-        b.style.border = '1px solid var(--border-color)';
+        b.classList.toggle('active', m === mode);
+        b.setAttribute('aria-selected', m === mode);
     });
 
     if (mode === 'lines') {
-        if (btnLines) {
-            btnLines.classList.add('active');
-            btnLines.style.background = 'var(--primary)';
-            btnLines.style.color = '#ffffff';
-            btnLines.style.border = '1px solid var(--primary)';
-        }
-
         // KPI labels & icons
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="train-front"></i>';
         if (kpiLabel1) kpiLabel1.textContent = 'Servicios en Operación';
@@ -141,13 +131,6 @@ function setEfeTableMode(mode) {
             efeFetchData();
         }
     } else {
-        if (btnProjects) {
-            btnProjects.classList.add('active');
-            btnProjects.style.background = 'var(--primary)';
-            btnProjects.style.color = '#ffffff';
-            btnProjects.style.border = '1px solid var(--primary)';
-        }
-
         // KPI 1: Proyectos Totales
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="train-front"></i>';
         if (kpiLabel1) kpiLabel1.textContent = 'Proyectos totales';
@@ -211,7 +194,6 @@ function efeRenderOperatingLinesTable(linesToRender) {
 
     tbody.innerHTML = '';
     lines.forEach((l, idx) => {
-        const lineColor = '#0f3b6c';
         const isSelected = efeState.selectedOperatingLine && efeState.selectedOperatingLine === l.service;
 
         const tr = document.createElement('tr');
@@ -227,17 +209,8 @@ function efeRenderOperatingLinesTable(linesToRender) {
         }
 
         tr.innerHTML = `
-            <td style="width: 37%; padding: 0.48rem 0.45rem;">
-                <div style="display: flex; align-items: center; gap: 0.4rem;">
-                    <span style="display:inline-flex; width: 8px; height: 8px; border-radius: 50%; background: ${lineColor}; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(0,0,0,0.08);"></span>
-                    <div style="font-weight: 600; font-size: 0.76rem; color: var(--text-primary); line-height: 1.2;">${l.service}</div>
-                </div>
-                <div style="font-size: 0.65rem; color: var(--text-secondary); margin-top: 2px; padding-left: 0.9rem;">${l.filial}</div>
-            </td>
-            <td style="width: 32%; padding: 0.48rem 0.45rem;">
-                <div style="font-weight: 600; font-size: 0.74rem; color: var(--text-primary);">${l.terminals || '—'}</div>
-                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">${l.operational_classification || '—'}</div>
-            </td>
+            <td style="width: 41%; padding: 0.48rem 0.45rem;"><strong>${l.service}</strong></td>
+            <td style="width: 28%; padding: 0.48rem 0.45rem;">${efeFormatFilialCell(l.filial)}</td>
             <td style="width: 15%; text-align: right; padding: 0.48rem 0.45rem;">
                 <span style="font-weight: 700; font-size: 0.78rem; color: var(--primary); font-variant-numeric: tabular-nums;">${l.length_km ? l.length_km.toFixed(1) : '—'} km</span>
             </td>
@@ -326,19 +299,6 @@ function efeShowProjectDetailView(proj, currentFilteredProjects) {
     const rawSource = proj.source;
     const hasSource = rawSource && String(rawSource).trim() !== '' && String(rawSource).trim().toLowerCase() !== 'none';
 
-    const filialColors = {
-        'EFE Central': '#d92534',
-        'EFE Valparaíso': '#1694b8',
-        'EFE Sur': '#2b5ec9',
-        'EFE Arica - La Paz': '#1e9952'
-    };
-    const hasFilial = proj.filial && String(proj.filial).trim() !== '' && String(proj.filial).trim().toLowerCase() !== 'nan';
-    const filialColor = hasFilial ? (filialColors[proj.filial] || '#64748b') : 'var(--text-muted)';
-    const subtitleText = hasFilial ? `Filial ${proj.filial}` : 'Sin filial específica';
-
-    const badgeClass = proj.filial === 'EFE Sur' ? 'badge-warning' : (proj.filial === 'EFE Valparaíso' ? 'badge-info' : (proj.filial === 'EFE Central' ? 'badge-info' : (proj.filial === 'EFE Arica - La Paz' ? 'badge-success' : 'badge-neutral')));
-    const badgeText = hasFilial ? proj.filial : 'Sin filial';
-
     const invText = (proj.investment_mm_usd != null && !isNaN(proj.investment_mm_usd) && Number(proj.investment_mm_usd) > 0)
         ? efeFormatInvestment(proj.investment_mm_usd)
         : 'No informada';
@@ -389,13 +349,9 @@ function efeShowProjectDetailView(proj, currentFilteredProjects) {
     }
 
     efeDetailViewBody.innerHTML = `
-        <!-- 1. Nombre y Cabecera del Proyecto -->
+        <!-- 1. Nombre del Proyecto (la ficha no muestra la filial) -->
         <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.1rem;">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
-                <h3 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; font-family: var(--font-heading); flex: 1; min-width: 0;">${proj.name}</h3>
-                <span class="badge ${badgeClass}" style="flex-shrink: 0; font-size: 0.7rem; padding: 0.2rem 0.5rem; white-space: nowrap; margin-top: 2px;">${badgeText}</span>
-            </div>
-            <div style="font-size: 0.75rem; color: ${filialColor}; font-weight: 600; margin-top: 0.25rem;">${subtitleText}</div>
+            <h3 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; font-family: var(--font-heading);">${proj.name}</h3>
         </div>
 
         <!-- 2. Descripción del Proyecto -->
@@ -411,9 +367,6 @@ function efeShowProjectDetailView(proj, currentFilteredProjects) {
         <div class="detail-section">
             <h4 class="detail-title" style="font-size: 0.78rem; margin-bottom: 0.4rem;">Datos del Proyecto</h4>
             <div class="detail-grid" style="grid-template-columns: 120px 1fr; gap: 0.3rem; font-size: 0.74rem;">
-                <span class="detail-label">Filial:</span>
-                <span class="detail-value">${hasFilial ? proj.filial : 'Sin filial específica'}</span>
-
                 <span class="detail-label">Tipo:</span>
                 <span class="detail-value" style="display:flex; align-items:center; gap:0.35rem;">
                     <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:3px; background:rgba(37,99,235,0.08); color:var(--primary); flex-shrink:0;">
@@ -506,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     efeInitDOMReferences();
 
     // Separador mapa ↔ tabla. 520px: ancho mínimo en que se ven completos todos
-    // los encabezados de Proyectos y de Servicios Actuales (medido)
+    // los encabezados de Proyectos y de Servicios de Pasajeros (medido)
     CatlecPanelResizer.init({
         resizer: '#efe-panel-resizer',
         minWidth: 520,

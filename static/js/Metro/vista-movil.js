@@ -7,7 +7,7 @@
 //   (.metro-movil-modo, solo en la visualización Mapa): el mismo selector del
 //   panel derecho, que cambia la tabla, los KPI y la etiqueta del botón de la lista.
 // - "Líneas 7" / "Proyectos 5" / "Comunas 52": el panel con la tabla del modo
-//   elegido y las descargas Excel / GeoJSON. Tocar un proyecto cierra la lista
+//   elegido y, al pie, las descargas Excel / GeoJSON. Tocar un proyecto cierra la lista
 //   y abre su ficha sobre el mapa (al cerrarla se vuelve a la lista); tocar una
 //   línea o una comuna cierra la lista y la muestra en el mapa.
 // - "Resumen": los KPI de la visualización abierta, los mismos de escritorio
@@ -52,11 +52,12 @@ function metroSetupVistaMovil() {
         prefijo: 'metro',
         vistaActiva: metroVistaActiva,
         lista: {
+            // Las descargas, al pie bajo la tabla (como en escritorio)
             nodos: [
-                document.querySelector('.metro-export-toolbar'),
                 document.getElementById('metro-table-container-view'),
                 lineasView,
-                comunasView
+                comunasView,
+                document.querySelector('.metro-export-toolbar')
             ],
             etiqueta: () => {
                 const data = window.METRO_DATA || {};

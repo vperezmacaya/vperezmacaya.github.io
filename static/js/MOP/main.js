@@ -25,7 +25,9 @@
 const MOP_TABLE_PAGE_SIZE = 25;
 // Ancho mínimo de la tabla (separador): código BIP, servicio, etapa, región e
 // inversión con ancho fijo, y el nombre en el resto (los largos ocupan 2-3 líneas).
-const MOP_TABLE_MIN_WIDTH = 769;
+// Ancho mínimo de la tabla (separador arrastrable): con menos, el encabezado
+// "Nombre del proyecto" no cabe. Su ancho inicial está en mop_addons.css (.mop-grid).
+const MOP_TABLE_MIN_WIDTH = 500;
 const MOP_ETAPA_SEPARATOR = ' - ';
 
 // ─── Colores de los gráficos de Análisis ─────────────────────────────────────
@@ -252,7 +254,6 @@ function mopSortValue(p, by) {
         const idx = order.indexOf(first);
         return (idx < 0 ? order.length : idx) + String(p.etapa || '').split(MOP_ETAPA_SEPARATOR).length / 10;
     }
-    if (by === 'bip') return parseInt(p.bip, 10) || 0;
     return p[by];
 }
 
@@ -328,11 +329,9 @@ function mopRenderTable() {
 
     tbody.innerHTML = page.map(p => `
         <tr class="row-main${p.bip === mopSelectedBip ? ' row-selected' : ''}" data-bip="${mopEscapeHtml(p.bip)}"${mopProjectHasGeo(p.bip) ? '' : ' title="Sin ubicación en el mapa"'}>
-            <td><span class="mop-cell-code">${mopEscapeHtml(p.bip)}</span></td>
             <td><strong>${mopEscapeHtml(p.nombre) || 'Sin nombre'}</strong></td>
             <td title="${mopEscapeHtml(p.servicio)}">${mopCellText(mopShortServicio(p.servicio))}</td>
             <td>${mopCellText(p.etapa)}</td>
-            <td>${mopCellText(p.region)}</td>
             <td>${p.inversion != null
                 ? `<span class="mop-cell-code">${mopFmtInversionMM(p.inversion)}</span>`
                 : '<span class="mop-cell-empty" title="Sin ficha IDI en BIP Consulta">—</span>'}</td>

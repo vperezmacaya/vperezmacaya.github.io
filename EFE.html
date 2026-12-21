@@ -63,8 +63,8 @@
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 
     <!-- CATLEC Global Stylesheet & EFE Addon -->
-    <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/efe_addons.css?v=20261120_movil">
+    <link rel="stylesheet" href="static/css/styles.css?v=20261221_sni">
+    <link rel="stylesheet" href="static/css/efe_addons.css?v=20261221_metro">
 
     <!-- SheetJS for Client-Side Excel Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -127,7 +127,7 @@
         </div>
 
         <!-- Main Content -->
-        <main class="dashboard-content">
+        <main class="dashboard-content catlec-a-ras">
             <div class="efe-dashboard-grid catlec-resizable-grid" id="efe-dashboard-grid">
 
                 <!-- Center Panel: Map -->
@@ -149,73 +149,60 @@
 
                 <!-- Right Panel: KPIs & Projects Table / Details -->
                 <section class="right-panel results-panel">
-                    <!-- Top View Mode Switcher: Servicios Actuales (red en operación, vista inicial) vs Proyectos (Arriba de los KPI) -->
-                    <div class="efe-table-mode-switch"
-                        style="display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--border-color); background: var(--bg-card); flex-shrink: 0;">
-                        <button class="btn btn-xs efe-mode-btn active" id="efe-tab-mode-lines"
-                            onclick="setEfeTableMode('lines')"
-                            style="flex: 1; justify-content: center; font-size: 0.72rem; padding: 0.28rem 0.5rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: var(--primary); color: #ffffff; border: 1px solid var(--primary); transition: all 0.15s ease;">
-                            <i data-lucide="train-front" style="width: 12px; height: 12px;"></i>
-                            <span id="efe-tab-text-lines">Servicios Actuales</span>
+                    <!-- Selector "Servicios de Pasajeros | Proyectos" (Servicios es la vista inicial): pestañas
+                         de texto, una en cada mitad; la elegida lleva una línea azul debajo
+                         (.active, setEfeTableMode en EFE/ui.js; estilos en efe_addons.css) -->
+                    <div class="efe-table-mode-switch" role="tablist" aria-label="Tabla del panel">
+                        <button type="button" class="efe-mode-btn active" id="efe-tab-mode-lines" role="tab"
+                            aria-selected="true" onclick="setEfeTableMode('lines')">
+                            <span class="efe-mode-btn-texto" id="efe-tab-text-lines">Servicios de Pasajeros</span>
                         </button>
-                        <button class="btn btn-xs efe-mode-btn" id="efe-tab-mode-projects"
-                            onclick="setEfeTableMode('projects')"
-                            style="flex: 1; justify-content: center; font-size: 0.72rem; padding: 0.28rem 0.5rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); transition: all 0.15s ease;">
-                            <i data-lucide="folder-kanban" style="width: 12px; height: 12px;"></i>
-                            <span id="efe-tab-text-projects">Proyectos</span>
+                        <button type="button" class="efe-mode-btn" id="efe-tab-mode-projects" role="tab"
+                            aria-selected="false" onclick="setEfeTableMode('projects')">
+                            <span class="efe-mode-btn-texto" id="efe-tab-text-projects">Proyectos</span>
                         </button>
                     </div>
 
-                    <!-- Top KPI Grid -->
-                    <section class="kpi-grid" aria-label="Indicadores Clave">
-                        <div class="card-kpi">
-                            <div class="kpi-icon" id="efe-kpi-icon-1"><i data-lucide="train-front"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="efe-kpi-label-1">Servicios en Operación</span>
-                                <span class="kpi-value" id="efe-kpi-total-projects">—</span>
+                    <!-- Resumen: los KPI bajo un título. En celular, EFE/vista-movil.js lleva solo
+                         .kpi-grid al panel "Resumen" -->
+                    <div class="panel-card catlec-resumen">
+                        <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                        <section class="kpi-grid" aria-label="Indicadores Clave">
+                            <div class="card-kpi">
+                                <div class="kpi-icon" id="efe-kpi-icon-1"><i data-lucide="train-front"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="efe-kpi-label-1">Servicios en Operación</span>
+                                    <span class="kpi-value" id="efe-kpi-total-projects">—</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="card-kpi">
-                            <div class="kpi-icon" id="efe-kpi-icon-2"><i data-lucide="route"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="efe-kpi-label-2">Extensión de Red (km)</span>
-                                <span class="kpi-value" id="efe-kpi-total-investment"
-                                    style="font-size: 0.95rem;">—</span>
+                            <div class="card-kpi">
+                                <div class="kpi-icon" id="efe-kpi-icon-2"><i data-lucide="route"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="efe-kpi-label-2">Extensión de Red (km)</span>
+                                    <span class="kpi-value" id="efe-kpi-total-investment"
+                                        style="font-size: 0.95rem;">—</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Solo en "Servicios Actuales" (setEfeTableMode los oculta en Proyectos) -->
-                        <div class="card-kpi efe-kpi-network-only">
-                            <div class="kpi-icon"><i data-lucide="map-pin"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label">Estaciones en Operación</span>
-                                <span class="kpi-value" id="efe-kpi-network-stations">—</span>
+                            <!-- Solo en "Servicios de Pasajeros" (setEfeTableMode los oculta en Proyectos) -->
+                            <div class="card-kpi efe-kpi-network-only">
+                                <div class="kpi-icon"><i data-lucide="map-pin"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label">Estaciones en Operación</span>
+                                    <span class="kpi-value" id="efe-kpi-network-stations">—</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="card-kpi efe-kpi-network-only">
-                            <div class="kpi-icon"><i data-lucide="users"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="efe-kpi-network-pax-label">Pasajeros (millones)</span>
-                                <span class="kpi-value" id="efe-kpi-network-pax"
-                                    style="font-size: 0.95rem;">—</span>
+                            <div class="card-kpi efe-kpi-network-only">
+                                <div class="kpi-icon"><i data-lucide="users"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="efe-kpi-network-pax-label">Pasajeros (millones)</span>
+                                    <span class="kpi-value" id="efe-kpi-network-pax"
+                                        style="font-size: 0.95rem;">—</span>
+                                </div>
                             </div>
-                        </div>
-                    </section>
-
-                    <!-- Exportar (misma barra que Metro.html) -->
-                    <div class="efe-export-toolbar">
-                        <button class="btn-reset efe-export-btn efe-export-btn--excel" id="efe-btn-export-excel"
-                            title="Descargar datos en Excel (.xlsx)">
-                            <i data-lucide="file-spreadsheet"></i>
-                            Exportar Excel
-                        </button>
-                        <button class="btn-reset efe-export-btn efe-export-btn--geojson" id="efe-btn-export-geojson"
-                            title="Descargar red e infraestructura ferroviaria oficial en formato GeoJSON (.geojson)">
-                            <i data-lucide="map-pin"></i>
-                            Exportar GeoJSON
-                        </button>
+                        </section>
                     </div>
 
                     <!-- Table Container View (Shown by default) -->
@@ -230,9 +217,8 @@
                                 <table class="data-table" style="table-layout: fixed; width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th class="sortable" data-sort="name" style="width: 38%;">Nombre Proyecto
+                                            <th class="sortable" data-sort="name" style="width: 60%;">Nombre Proyecto
                                              </th>
-                                            <th class="sortable" data-sort="filial" style="width: 22%;">Filial</th>
                                             <th class="sortable desc" data-sort="investment_mm_usd"
                                                 style="width: 20%; text-align: right;">Inversión</th>
                                             <th class="sortable" data-sort="stage" style="width: 20%;"
@@ -283,8 +269,8 @@
                                 <table class="data-table" style="table-layout: fixed; width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th style="width: 37%;">Servicio</th>
-                                            <th style="width: 32%;">Cabeceras / Trazado</th>
+                                            <th style="width: 41%;">Servicio</th>
+                                            <th style="width: 28%;">Filial</th>
                                             <th style="width: 15%; text-align: right;">Longitud</th>
                                             <th style="width: 16%; text-align: center;">Estaciones</th>
                                         </tr>
@@ -320,20 +306,17 @@
                     <!-- Dedicated Project Detail View (Shown when a project is selected) -->
                     <div id="efe-project-detail-view" class="project-detail-view" style="display: none;">
                         <div class="detail-view-header">
-                            <button id="efe-btn-back-to-table" class="btn-reset"
-                                style="font-size: 0.75rem; padding: 0.35rem 0.65rem;">
+                            <button id="efe-btn-back-to-table" class="btn-reset efe-detail-nav-btn">
                                 <i data-lucide="arrow-left" style="width: 13px; height: 13px;"></i>
                                 Volver a la Lista
                             </button>
 
                             <div class="detail-nav-controls"
                                 style="display: flex; align-items: center; gap: 0.35rem; margin-left: auto;">
-                                <button id="efe-btn-detail-prev" class="btn-reset"
-                                    style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" title="Proyecto anterior">
+                                <button id="efe-btn-detail-prev" class="btn-reset efe-detail-nav-btn" title="Proyecto anterior">
                                     <i data-lucide="chevron-left" style="width: 13px; height: 13px;"></i> Anterior
                                 </button>
-                                <button id="efe-btn-detail-next" class="btn-reset"
-                                    style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" title="Proyecto siguiente">
+                                <button id="efe-btn-detail-next" class="btn-reset efe-detail-nav-btn" title="Proyecto siguiente">
                                     Siguiente <i data-lucide="chevron-right" style="width: 13px; height: 13px;"></i>
                                 </button>
                             </div>
@@ -341,6 +324,21 @@
                         <div id="efe-detail-view-body" class="detail-view-body">
                             <!-- Populated dynamically -->
                         </div>
+                    </div>
+
+                    <!-- Exportar, bajo la tabla y la ficha (exportEFEToExcel / exportEFEToGeoJSON en EFE/filters.js) -->
+                    <div class="efe-export-toolbar">
+                        <span class="form-label efe-export-rotulo">Exportar a:</span>
+                        <button class="btn-reset efe-export-btn" id="efe-btn-export-excel"
+                            title="Descargar datos en Excel (.xlsx)">
+                            <i data-lucide="file-spreadsheet"></i>
+                            Excel
+                        </button>
+                        <button class="btn-reset efe-export-btn" id="efe-btn-export-geojson"
+                            title="Descargar red e infraestructura ferroviaria oficial en formato GeoJSON (.geojson)">
+                            <i data-lucide="map-pin"></i>
+                            GeoJSON
+                        </button>
                     </div>
                 </section>
 
@@ -355,7 +353,6 @@
                             <div class="timeline-header-left">
                                 <i data-lucide="gantt-chart" style="width:14px;height:14px;color:var(--primary);"></i>
                                 <h2 class="timeline-header-title">Portafolio de Inversiones Estratégicas 2024-2031</h2>
-                                <span id="efe-timeline-count-badge" class="timeline-count-badge">0 Proyectos</span>
                             </div>
                             <div class="timeline-header-right" id="efe-timeline-header-legend">
                                 <span class="timeline-legend-item">
@@ -697,15 +694,15 @@
     <script src="static/js/common/timeline.js?v=20260920_1"></script>
     <script src="static/js/EFE/state.js?v=20261105_carga1"></script>
     <script src="static/js/EFE/investment.js?v=20261218_unidades"></script>
-    <script src="static/js/EFE/timeline.js?v=20261106_abierto"></script>
+    <script src="static/js/EFE/timeline.js?v=20261221_sin_punto"></script>
     <script src="static/js/EFE/operacion.js?v=20261218_unidades"></script>
     <script src="static/js/common/choropleth.js?v=20261105_ajuste"></script>
     <script src="static/js/EFE/carga.js?v=20261218_unidades"></script>
     <script src="static/js/EFE/carga-mapa.js?v=20261105_sintooltip"></script>
-    <script src="static/js/EFE/map.js?v=20261120_movil"></script>
+    <script src="static/js/EFE/map.js?v=20261221_clic_trazados"></script>
     <script src="static/js/EFE/filters.js?v=20261218_unidades"></script>
-    <script src="static/js/EFE/ui.js?v=20261218_unidades"></script>
-    <script src="static/js/EFE/vista-movil.js?v=20261120_movil2"></script>
+    <script src="static/js/EFE/ui.js?v=20261221_ficha_sin_filial"></script>
+    <script src="static/js/EFE/vista-movil.js?v=20261221_exportar_abajo"></script>
 
     <!-- Nav Menu & View Switcher Logic -->
     <script src="static/js/common/nav-menu.js?v=20261120_finanzas"></script>

@@ -62,8 +62,8 @@
     <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 
     <!-- CSS Custom stylesheet -->
-    <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/sni_addons.css?v=20261120_sni">
+    <link rel="stylesheet" href="static/css/styles.css?v=20261221_sni">
+    <link rel="stylesheet" href="static/css/sni_addons.css?v=20261221_resumen">
 
     <!-- Chart.js for premium chart renders -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
@@ -215,15 +215,17 @@
                         </div>
                     </div>
 
-                    <!-- Botón de Exportación a Excel en el Sidebar -->
-                    <div class="sni-sidebar-export-wrap"
-                        style="padding-top: 8px; border-top: 1px solid var(--border-color); margin-top: 4px; flex-shrink: 0;">
-                        <button class="btn-reset" id="btn-export-excel"
-                            style="padding: 0.35rem 0.5rem; font-size: 0.74rem; justify-content: center; width: 100%; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #10b981; font-weight: 600; cursor: pointer; transition: all 0.15s ease; border-radius: 6px; display: flex; align-items: center; gap: 6px;"
-                            title="Descargar base de datos filtrada o completa en Excel (.xlsx)">
-                            <i data-lucide="file-spreadsheet" style="width: 13px; height: 13px;"></i>
-                            <span>Exportar a Excel (.xlsx)</span>
-                        </button>
+                    <!-- Exportar (exportSNIToExcel, SNI/ui.js): "Exportar a:" y el botón sin colores,
+                         como en DGC (.catlec-filtros-acciones en styles.css) -->
+                    <div class="sni-sidebar-export-wrap catlec-filtros-acciones">
+                        <span class="form-label">Exportar a:</span>
+                        <div class="catlec-filtros-descargas">
+                            <button class="btn-reset" id="btn-export-excel"
+                                title="Descargar base de datos filtrada o completa en Excel (.xlsx)">
+                                <i data-lucide="file-spreadsheet" style="width: 13px; height: 13px;"></i>
+                                <span>Excel</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </aside>
@@ -231,44 +233,48 @@
             <!-- Main Area: Top KPI Strip + Active View Container -->
             <main class="sni-main-area">
 
-                <!-- Banner de KPIs Globales con el formato exacto de DGC.html -->
-                <div class="sni-kpi-row">
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="dollar-sign"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Inversión Total (MM US$)</span>
-                            <span class="kpi-value" id="kpi-total-usd">126.955,5</span>
+                <!-- Resumen: los KPI bajo un título. En celular, SNI/vista-movil.js lleva solo
+                     .sni-kpi-row al panel "Resumen" y el recuadro se oculta (sni_addons.css) -->
+                <div class="panel-card catlec-resumen sni-resumen">
+                    <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                    <div class="sni-kpi-row">
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="dollar-sign"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Inversión Total (MM US$)</span>
+                                <span class="kpi-value" id="kpi-total-usd">126.955,5</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Promedio Anual (MM US$/año)</span>
-                            <span class="kpi-value" id="kpi-avg-year">8.463,7</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Promedio Anual (MM US$/año)</span>
+                                <span class="kpi-value" id="kpi-avg-year">8.463,7</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="landmark"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Ministerio Líder</span>
-                            <span class="kpi-value" id="kpi-top-min" style="font-size: 0.95rem;">MOP</span>
-                            <span class="sni-kpi-subtext" id="kpi-top-min-sub">29,9% del total</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="landmark"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Ministerio Líder</span>
+                                <span class="kpi-value" id="kpi-top-min" style="font-size: 0.95rem;">MOP</span>
+                                <span class="sni-kpi-subtext" id="kpi-top-min-sub">29,9% del total</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="map-pin"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Región Líder</span>
-                            <span class="kpi-value" id="kpi-top-reg" style="font-size: 0.95rem;">Metropolitana</span>
-                            <span class="sni-kpi-subtext" id="kpi-top-reg-sub">20,7% del total</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="map-pin"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Región Líder</span>
+                                <span class="kpi-value" id="kpi-top-reg" style="font-size: 0.95rem;">Metropolitana</span>
+                                <span class="sni-kpi-subtext" id="kpi-top-reg-sub">20,7% del total</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="pie-chart"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Mecanismo</span>
-                            <span class="kpi-value" id="kpi-sub-split" style="font-size: 0.92rem;">63% Proy | 28%
-                                FNDR</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="pie-chart"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Mecanismo</span>
+                                <span class="kpi-value" id="kpi-sub-split" style="font-size: 0.92rem;">63% Proy | 28%
+                                    FNDR</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -314,18 +320,16 @@
                         <!-- Columna Derecha: Mapa Coroplético D3 (Angosto) -->
                         <div class="sni-card"
                             style="height: 100%; min-height: 0; display: flex; flex-direction: column; position: relative; padding: 0;">
-                            <!-- Header de Vistas del Mapa: 3 botones igualmente espaciados (diseño EFE.html) -->
-                            <div class="map-metric-toolbar">
-                                <button class="btn btn-xs map-metric-btn active" data-metric="total">
-                                    <i data-lucide="dollar-sign" style="width: 12px; height: 12px;"></i>
+                            <!-- Métrica del mapa: 3 pestañas de texto del mismo ancho; la elegida lleva una
+                                 línea azul (.active, SNI/map.js; estilos .map-metric-* en styles.css) -->
+                            <div class="map-metric-toolbar" role="tablist" aria-label="Métrica del mapa">
+                                <button type="button" class="map-metric-btn active" data-metric="total" role="tab">
                                     <span>Total</span>
                                 </button>
-                                <button class="btn btn-xs map-metric-btn" data-metric="per_capita">
-                                    <i data-lucide="users" style="width: 12px; height: 12px;"></i>
+                                <button type="button" class="map-metric-btn" data-metric="per_capita" role="tab">
                                     <span>Per Cápita</span>
                                 </button>
-                                <button class="btn btn-xs map-metric-btn" data-metric="km2">
-                                    <i data-lucide="maximize" style="width: 12px; height: 12px;"></i>
+                                <button type="button" class="map-metric-btn" data-metric="km2" role="tab">
                                     <span>Por km²</span>
                                 </button>
                             </div>

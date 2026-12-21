@@ -150,22 +150,14 @@ function setMetroTableMode(mode) {
         card.style.display = mode === 'lines' ? '' : 'none';
     });
 
-    // Reset styles de los tres botones
-    [btnProjects, btnLines, btnComunas].forEach(b => {
+    // Pestaña elegida: .active (línea azul, .efe-mode-btn en efe_addons.css)
+    [[btnLines, 'lines'], [btnProjects, 'projects'], [btnComunas, 'comunas']].forEach(([b, m]) => {
         if (!b) return;
-        b.classList.remove('active');
-        b.style.background = 'transparent';
-        b.style.color = 'var(--text-secondary)';
-        b.style.border = '1px solid var(--border-color)';
+        b.classList.toggle('active', m === mode);
+        b.setAttribute('aria-selected', m === mode);
     });
 
     if (mode === 'lines') {
-        if (btnLines) {
-            btnLines.classList.add('active');
-            btnLines.style.background = 'var(--primary)';
-            btnLines.style.color = '#ffffff';
-            btnLines.style.border = '1px solid var(--primary)';
-        }
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="milestone"></i>';
         if (kpiLabel1) kpiLabel1.textContent = 'Red Operativa (km)';
 
@@ -199,12 +191,6 @@ function setMetroTableMode(mode) {
             if (chk) chk.checked = false;
         }
     } else if (mode === 'comunas') {
-        if (btnComunas) {
-            btnComunas.classList.add('active');
-            btnComunas.style.background = 'var(--primary)';
-            btnComunas.style.color = '#ffffff';
-            btnComunas.style.border = '1px solid var(--primary)';
-        }
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="building-2"></i>';
         if (kpiLabel1) kpiLabel1.textContent = 'Comunas del Gran Santiago';
 
@@ -229,12 +215,6 @@ function setMetroTableMode(mode) {
             if (chk) chk.checked = true;
         }
     } else {
-        if (btnProjects) {
-            btnProjects.classList.add('active');
-            btnProjects.style.background = 'var(--primary)';
-            btnProjects.style.color = '#ffffff';
-            btnProjects.style.border = '1px solid var(--primary)';
-        }
         if (kpiIcon1) kpiIcon1.innerHTML = '<i data-lucide="train-front-tunnel"></i>';
         if (kpiLabel1) kpiLabel1.textContent = 'Proyectos de Expansión';
 

@@ -223,9 +223,6 @@ function renderEfeTimeline(projects, highlightName = null) {
         ? projects
         : ((window.EFE_DATA && window.EFE_DATA.data) ? window.EFE_DATA.data : []);
 
-    const badge = document.getElementById('efe-timeline-count-badge');
-    if (badge) badge.textContent = `${data.length} proyecto${data.length !== 1 ? 's' : ''}`;
-
     // Actualizar dinámicamente la leyenda con las etapas presentes
     updateEfeTimelineLegend(data);
 
@@ -311,22 +308,6 @@ function renderEfeTimeline(projects, highlightName = null) {
     labelSvg.setAttribute('height', totalH);
     labelSvg.style.display = 'block';
 
-    // Inyectar defs para dots con patrones diagonales en labelSvg
-    const labelDefs = efeSvgEl('defs');
-    compoundPatterns.forEach(st => {
-        const pat = efeSvgEl('pattern', {
-            id: `lbl-${st.patternId}`,
-            width: 8,
-            height: 8,
-            patternUnits: 'userSpaceOnUse',
-            patternTransform: 'rotate(45)'
-        });
-        pat.appendChild(efeSvgEl('rect', { x: 0, y: 0, width: 4, height: 8, fill: st.color1 }));
-        pat.appendChild(efeSvgEl('rect', { x: 4, y: 0, width: 4, height: 8, fill: st.color2 }));
-        labelDefs.appendChild(pat);
-    });
-    labelSvg.appendChild(labelDefs);
-
     sortedData.forEach((p, i) => {
         const rowY = rowYOffsets[i];
         const rowH = rowMetrics[i].height;
@@ -355,20 +336,12 @@ function renderEfeTimeline(projects, highlightName = null) {
             stroke: isHighlighted ? 'rgba(37, 99, 235, 0.3)' : sepColor, 'stroke-width': 1
         }));
 
-        // Stage color indicator dot (coloreado según etapa)
-        const stageInfo = parseEfeStageInfo(p.stage);
-        labelSvg.appendChild(efeSvgEl('circle', {
-            cx: 14, cy: rowY + rowH / 2, r: 3.5,
-            fill: stageInfo.isCompound ? `url(#lbl-${stageInfo.patternId})` : stageInfo.color1,
-            stroke: stageInfo.isCompound ? 'rgba(0,0,0,0.2)' : 'none',
-            'stroke-width': stageInfo.isCompound ? 0.8 : 0
-        }));
-
         // Multiline project text
         const lines = rowMetrics[i].lines;
         const lineCount = lines.length;
+        // Alineado con el encabezado de la columna (padding-left 14px)
         const txt = efeSvgEl('text', {
-            x: 24,
+            x: 14,
             y: rowY + rowH / 2,
             'text-anchor': 'start',
             'dominant-baseline': 'middle',
@@ -384,7 +357,7 @@ function renderEfeTimeline(projects, highlightName = null) {
 
         lines.forEach((lineStr, lineIdx) => {
             const tspan = efeSvgEl('tspan', {
-                x: 24,
+                x: 14,
                 dy: lineIdx === 0 ? startDY : lineHeight
             });
             tspan.textContent = lineStr;

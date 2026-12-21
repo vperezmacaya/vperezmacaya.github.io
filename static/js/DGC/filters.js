@@ -15,6 +15,20 @@ async function loadFilters() {
         fetchData();
     });
 
+    // "Excluir interregionales" (junto a "Seleccionar Todas" del filtro de
+    // región): deja fuera los contratos con más de una región, el mismo
+    // criterio del KPI "interregionales" de Análisis de Contratos. Se combina
+    // con las regiones elegidas.
+    const excluirInterregionales = document.getElementById('region-excluir-interregionales');
+    if (excluirInterregionales) {
+        excluirInterregionales.addEventListener('change', () => {
+            appState.excludeInterregional = excluirInterregionales.checked;
+            appState.page = 1;
+            appState.selectedProjectCode = null;
+            fetchData();
+        });
+    }
+
     CatlecUtils.setupMultiselect('sector', availableSectorsList, 'Todos los sectores', 'sectores seleccionados', (selected) => {
         appState.selectedSectors = selected;
         appState.page = 1;
@@ -36,6 +50,7 @@ function staticFetchData(params) {
     const allData = (window.STATIC_DATA && window.STATIC_DATA.data) || [];
     const searchRaw = params.get('search') || '';
     const regionRaw = params.get('region') || '';
+    const sinInterregionales = params.get('sin_interregionales') === '1';
     const sectorRaw = params.get('sector') || '';
     const statusRaw = params.get('status') || '';
     const sortBy = params.get('sort_by') || 'Fecha inicio del contrato de concesión';
@@ -50,10 +65,10 @@ function staticFetchData(params) {
     const selStatuses = statusRaw ? statusRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
 
     let filtered = allData.filter(item => {
-        if (selRegions.length > 0) {
+        if (selRegions.length > 0 || sinInterregionales) {
             const rowRegions = _parseRegionsFromVal(item['Región geográfica']);
-            const match = selRegions.some(sr => rowRegions.includes(sr));
-            if (!match) return false;
+            if (sinInterregionales && rowRegions.length > 1) return false;
+            if (selRegions.length > 0 && !selRegions.some(sr => rowRegions.includes(sr))) return false;
         }
         if (selSectors.length > 0) {
             const sec = item['Sector del proyecto'] || '';
@@ -155,6 +170,7 @@ async function fetchData() {
         const params = new URLSearchParams({
             search: appState.search,
             region: appState.selectedRegions.join(','),
+            sin_interregionales: appState.excludeInterregional ? '1' : '',
             sector: appState.selectedSectors.join(','),
             status: appState.selectedStatuses.join(','),
             page: appState.page,

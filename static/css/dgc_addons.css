@@ -33,6 +33,16 @@
     min-height: 0;
 }
 
+/* Filtros, mapa sin tarjeta, "Resumen:" y barra de la ficha: vista "a ras" compartida
+   con MOP (.catlec-a-ras en styles.css). El borde y el radio del mapa vienen de
+   #leaflet-map (styles.css), que gana a la regla compartida. */
+@media (min-width: 769px) {
+    .catlec-a-ras #leaflet-map {
+        border: none;
+        border-radius: 0;
+    }
+}
+
 /* Celular (≤ 768 px): la ficha sobre el mapa, los botones "Lista" / "Resumen"
    y sus paneles son de common/movil.js (estilos .catlec-ficha-movil,
    .catlec-movil-* en styles.css). Aquí, lo propio de DGC: */
@@ -43,24 +53,9 @@
     min-width: 500px;
 }
 
-/* Los gráficos de "Análisis" se reparten el alto en el panel izquierdo; en el
-   panel tienen alto propio */
-#dgc-hoja-resumen .panel-card-analytics {
-    gap: 0.6rem !important;
-}
-
-#dgc-hoja-resumen #statusChart {
-    min-height: 0;
-}
-
-#dgc-hoja-resumen .panel-card-analytics .chart-container {
-    height: 170px;
-    flex: none !important;
-}
-
 /* Tablet (769-1100 px): mapa a la izquierda y KPI + tabla a la derecha (con
-   el separador arrastrable, como en escritorio). El panel izquierdo (filtros,
-   búsqueda y "Análisis") se despliega sobre el mapa con la pestaña de
+   el separador arrastrable, como en escritorio). El panel izquierdo (filtros
+   y búsqueda) se despliega sobre el mapa con la pestaña de
    CatlecMovil.crearPanelLateral (estilos .catlec-panel-* en styles.css). Las
    vistas de pantalla completa ocupan todo el ancho y conservan su armado de
    escritorio. */
@@ -81,6 +76,11 @@
         grid-column: 1 / -1;
     }
 
+    /* Sin columna de filtros, las vistas de pantalla completa recuperan el
+       margen izquierdo que la página ya no tiene */
+    .dashboard-grid.catlec-resizable-grid.dgc-grid--vista-completa {
+        padding-left: 0.5rem;
+    }
 }
 
 
@@ -515,9 +515,16 @@
     padding: 0.35rem 0.5rem;
 }
 
+/* Con la ficha en su tamaño normal solo se ve el ícono de ampliar */
 .dgc-btn-ficha-completa .dgc-fc-cerrar,
 .dgc-btn-ficha-completa .dgc-fc-texto {
     display: none;
+}
+
+/* Botones "Volver a la Lista", "Anterior" y "Siguiente" de la barra de la ficha */
+.dgc-ficha-nav-btn {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
 }
 
 /* La grilla (.dashboard-grid, position: relative) y, en celular, el panel del mapa
@@ -577,20 +584,62 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     }
 }
 
-/* Pestañas de la ficha (General, Oferentes, Tarifas, Finanzas): reutiliza .dgc-seg y queda
-   fija arriba al bajar por la ficha */
+/* Pestañas de la ficha (General, Oferentes, Tarifas, Estados Financieros): solo texto,
+   sin píldoras; la abierta lleva una línea azul delgada debajo. Usan las clases de
+   .dgc-seg (project-detail.js las busca por .dgc-seg-btn) pero sin su aspecto, que
+   siguen usando el selector de relicitaciones y el de unidades de Estados Financieros.
+   Quedan fijas arriba al bajar por la ficha. */
 .dgc-ficha-tabs {
     position: sticky;
     top: -0.75rem;            /* el padding superior de .detail-view-body */
     z-index: 3;
     flex-shrink: 0;
-    box-shadow: 0 -0.75rem 0 #ffffff, 0 2px 6px rgba(15, 23, 42, 0.06);
+    gap: 1.25rem;
+    padding: 0;
+    background: #ffffff;
+    border: none;
+    border-radius: 0;
+    box-shadow: 0 -0.75rem 0 #ffffff;   /* tapa el contenido sobre la barra fija */
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.dgc-ficha-tabs .dgc-seg-btn svg {
-    width: 13px;
-    height: 13px;
-    flex-shrink: 0;
+.dgc-ficha-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.dgc-ficha-tabs .dgc-seg-btn {
+    position: relative;
+    flex: none;
+    padding: 0.35rem 0 0.45rem;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.dgc-ficha-tabs .dgc-seg-btn:hover:not(.active) {
+    background: transparent;
+    color: var(--text-primary);
+}
+
+.dgc-ficha-tabs .dgc-seg-btn.active {
+    background: transparent;
+    color: var(--text-primary);
+    font-weight: 500;
+    box-shadow: none;
+}
+
+.dgc-ficha-tabs .dgc-seg-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary);
 }
 
 .dgc-ficha-tab-badge {
@@ -625,6 +674,21 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     min-width: 0;
 }
 
+/* Foto de la ficha: rectángulo sin esquinas, borde ni sombra, de borde a borde de la
+   ficha (recupera el relleno lateral de .detail-view-body: 0,75rem; en la ficha
+   ampliada, 1rem). La separación la da el gap de .dgc-general-media. */
+.dgc-general-media .detail-photo-wrapper {
+    width: auto;
+    margin: 0 -0.75rem;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.dgc-ficha-completa .dgc-general-media .detail-photo-wrapper {
+    margin: 0 -1rem;
+}
+
 /* Ficha ampliada en pantallas anchas: la descripción en una fila y debajo, en dos columnas,
    los datos contractuales y la imagen (si no hay imagen, los datos usan todo el ancho) */
 @media (min-width: 769px) {
@@ -644,15 +708,17 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     body.dgc-ficha-completa .dgc-general-media .catlec-photo-carousel {
         height: 280px;
     }
+    /* Aquí la foto va en su columna, junto a los datos: ocupa todo el ancho de esa columna */
+    body.dgc-ficha-completa .dgc-general--con-media .dgc-general-media .detail-photo-wrapper {
+        margin: 0;
+    }
 }
 
-/* En pantallas muy angostas las pestañas quedan solo con texto */
+/* En pantallas muy angostas las pestañas van más juntas (si aun así no caben, la
+   barra se desliza de lado) */
 @media (max-width: 420px) {
-    .dgc-ficha-tabs .dgc-seg-btn svg {
-        display: none;
-    }
-    .dgc-ficha-tabs .dgc-seg-btn {
-        padding: 0.3rem 0.25rem;
+    .dgc-ficha-tabs {
+        gap: 0.9rem;
     }
 }
 
@@ -811,7 +877,16 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 /* Selector MM$ nominales / millones de UF sobre la tabla (reutiliza .dgc-seg) */
 .dgc-fin-unidad {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 0.45rem;
+}
+
+/* "Moneda", antes de los botones MM$ nominales / UF */
+.dgc-fin-unidad-rotulo {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
 }
 
 .dgc-fin-unidad .dgc-seg-btn {
@@ -839,10 +914,18 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     white-space: nowrap;
 }
 
-.dgc-fin-table thead th {
+/* Encabezados de las tablas de la ficha (Estados Financieros y Tarifas): con el
+   aspecto de los de la lista de concesiones (.data-table th en styles.css) */
+.dgc-fin-table thead th,
+.dgc-tar-table thead th {
+    font-family: var(--font-heading);
     font-size: 0.65rem;
-    font-weight: 700;
-    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    background: #e5e7eb;
+    border-bottom: 2px solid var(--border-color);
 }
 
 .dgc-fin-table thead th:first-child,
@@ -859,6 +942,10 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
     z-index: 1;
     background: #ffffff;   /* sólido: --bg-card es translúcido y dejaría ver los años que pasan por debajo */
     box-shadow: 1px 0 0 var(--border-color);
+}
+
+.dgc-fin-table thead th:first-child {
+    background: #e5e7eb;
 }
 
 .dgc-fin-table tbody th {
@@ -953,19 +1040,15 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 }
 
 .dgc-tar-table thead th {
-    font-size: 0.62rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    background: #f9fafb;
     white-space: normal;
     vertical-align: bottom;
     min-width: 3.6rem;
 }
 
+/* Fila superior (grupos de columnas): línea fina hacia la fila de abajo */
 .dgc-tar-table thead th.dgc-tar-grupo {
     text-align: center;
-    color: var(--text-secondary);
-    border-bottom-color: #e5e7eb;
+    border-bottom-width: 1px;
 }
 
 .dgc-tar-table thead th.dgc-tar-grupo--vacio {
@@ -987,7 +1070,7 @@ body.dgc-ficha-completa .dgc-btn-ficha-completa .dgc-fc-cerrar {
 }
 
 .dgc-tar-table thead tr > :first-child {
-    background: #f9fafb;
+    background: #e5e7eb;
 }
 
 .dgc-tar-table tbody th.dgc-tar-et {

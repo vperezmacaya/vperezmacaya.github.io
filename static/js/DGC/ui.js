@@ -11,6 +11,7 @@ function dgcFilterSummary() {
         labels.push(values.length <= 2 ? values.join(', ') : `${values.length} ${plural}`);
     };
     group(appState.selectedRegions, 'regiones');
+    if (appState.excludeInterregional) labels.push('Sin interregionales');
     group(appState.selectedSectors, 'sectores');
     group(appState.selectedStatuses, 'estados');
     return { count: labels.length, labels };
@@ -58,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.value = '';
         appState.search = '';
         appState.selectedRegions = [];
+        appState.excludeInterregional = false;
         appState.selectedSectors = [];
         appState.selectedStatuses = [];
         appState.selectedProjectCode = null;
@@ -75,6 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.sector-checkbox').forEach(cb => cb.checked = false);
         document.querySelectorAll('.status-checkbox').forEach(cb => cb.checked = false);
         if (regionCheckAll) regionCheckAll.checked = false;
+        const excluirInterregionales = document.getElementById('region-excluir-interregionales');
+        if (excluirInterregionales) excluirInterregionales.checked = false;
         if (sectorCheckAll) sectorCheckAll.checked = false;
         if (statusCheckAll) statusCheckAll.checked = false;
         if (regionMultiselectText) regionMultiselectText.textContent = 'Todas las regiones';

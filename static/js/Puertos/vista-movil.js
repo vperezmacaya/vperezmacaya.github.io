@@ -25,7 +25,7 @@ function puertosActualizarMovil() {
 
 function puertosSetupVistaMovil() {
     if (puertosMovil || typeof CatlecMovil === 'undefined') return;
-    const fila = (vista) => document.querySelector(`#vis-container-${vista} > .puertos-kpi-row`);
+    const fila = (vista) => document.querySelector(`#vis-container-${vista} .puertos-kpi-row`);
     // Los tres gráficos de Resumen de Carga (todas las tarjetas salvo la del mapa)
     const graficosResumen = [...document.querySelectorAll('.puertos-layout-resumen > .puertos-chart-card:not(.puertos-map-card)')];
 

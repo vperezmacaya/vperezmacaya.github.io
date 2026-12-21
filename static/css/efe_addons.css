@@ -31,35 +31,106 @@
     align-items: stretch;
 }
 
-/* Barra de descargas Excel / GeoJSON bajo los KPI (mismos valores que la de Metro.html) */
+/* Vista de mapa "a ras" (.catlec-a-ras en styles.css: mapa sin tarjeta, "Resumen:" y
+   barra de la ficha como el encabezado de la tabla), en EFE y Metro. La página ya no
+   tiene margen izquierdo: lo recuperan las vistas de pantalla completa. */
+@media (min-width: 769px) {
+    .catlec-a-ras > #efe-dashboard-grid > #efe-portafolio-full-panel,
+    .catlec-a-ras > #efe-dashboard-grid > #efe-operacion-full-panel,
+    .catlec-a-ras > #efe-dashboard-grid > #efe-carga-full-panel,
+    .catlec-a-ras > #metro-dashboard-grid > #metro-cronograma-full-panel,
+    .catlec-a-ras > #metro-dashboard-grid > #metro-comunas-full-panel,
+    .catlec-a-ras > #metro-dashboard-grid > #metro-demanda-full-panel {
+        margin-left: 0.5rem;
+    }
+}
+
+/* Selector de tabla sobre el Resumen (EFE: "Servicios de Pasajeros | Proyectos"; Metro:
+   "Líneas Actuales | Proyectos | Comunas"): pestañas de texto sin píldoras, todas del
+   mismo ancho; la elegida lleva una línea azul delgada bajo su texto (como las pestañas
+   de la ficha de DGC). En celular van en la barra .efe-movil-modo / .metro-movil-modo. */
+.efe-table-mode-switch {
+    display: flex;
+    flex-shrink: 0;
+    padding: 0 0.65rem;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.efe-mode-btn {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-sans);
+}
+
+.efe-mode-btn-texto {
+    position: relative;
+    padding: 0.5rem 0 0.55rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--transition-fast);
+}
+
+.efe-mode-btn:hover .efe-mode-btn-texto,
+.efe-mode-btn.active .efe-mode-btn-texto {
+    color: var(--text-primary);
+}
+
+.efe-mode-btn.active {
+    cursor: default;
+}
+
+.efe-mode-btn.active .efe-mode-btn-texto::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary);
+}
+
+/* Descargas al pie del panel, bajo la tabla (o la ficha): "Exportar a:" y los botones
+   Excel / GeoJSON, sin colores (como en el panel de filtros de DGC y MOP) */
 .efe-export-toolbar {
     display: flex;
-    gap: 0.25rem;
-    padding: 0.35rem 0.65rem;
-    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
     background: var(--bg-card);
+    box-shadow: var(--shadow-main);
     flex-shrink: 0;
+}
+.efe-export-rotulo {
+    flex-shrink: 0;
+    margin-right: 0.15rem;
 }
 .efe-export-btn {
     flex: 1;
-    padding: 0.28rem 0.4rem;
-    font-size: 0.72rem;
-    font-weight: 600;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.78rem;
     justify-content: center;
 }
 .efe-export-btn svg {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
 }
-.efe-export-btn--excel {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.3);
-    color: #10b981;
-}
-.efe-export-btn--geojson {
-    background: rgba(99, 102, 241, 0.1);
-    border-color: rgba(99, 102, 241, 0.3);
-    color: #6366f1;
+
+/* Botones "Volver a la Lista", "Anterior" y "Siguiente" de la ficha (en escritorio
+   y tablet toman el aspecto del encabezado de la tabla, styles.css) */
+.efe-detail-nav-btn {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
 }
 
 /* Paneles, KPIs, .panel-card, .panel-title, .btn-reset, .btn-floating-map, paginación, .empty-state y
@@ -190,9 +261,6 @@
     line-height: 1.25 !important;
     margin: 0 !important;
 }
-
-/* Nota: .metro-comuna-name-tooltip / .metro-comuna-popup (exclusivos de Metro)
-   viven en static/css/metro_addons.css. */
 
 /* ─── Dedicated Project Detail View (extras de EFE sobre el detalle global) ── */
 .detail-nav-controls {
@@ -884,7 +952,7 @@
         row-gap: 0.2rem;
     }
 
-    /* Selector "Servicios Actuales | Proyectos" como barra bajo el menú ☰,
+    /* Selector "Servicios de Pasajeros | Proyectos" como barra bajo el menú ☰,
        solo en la visualización Mapa (CatlecMovil pone .catlec-movil-en-mapa) */
     body.catlec-movil-en-mapa .efe-movil-modo {
         display: block;
@@ -912,7 +980,12 @@
         min-width: 520px;
     }
 
+    /* En el panel de la lista, al pie y de borde a borde */
     #efe-hoja-lista .efe-export-toolbar {
         flex-shrink: 0;
+        border: none;
+        border-top: 1px solid var(--border-color);
+        border-radius: 0;
+        box-shadow: none;
     }
 }

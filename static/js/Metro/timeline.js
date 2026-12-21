@@ -7,10 +7,6 @@ const METRO_TL_LABEL_W = 240;    // px for label column
 const METRO_TL_BAR_H = 14;       // height of individual project bar
 const METRO_TL_MILESTONE_R = 6.5;// radius of milestone icons
 
-// ── Color Único para la franja de Línea del Timeline (Rojo Corporativo Metro) ──
-// Unificado para todas las líneas/proyectos (ya no varía por Línea de Metro).
-const METRO_TL_LINE_COLOR = '#cc1527';
-
 function showMetroTimelineView() {
     if (metroState.comunasOpen && typeof hideMetroComunasView === 'function') {
         hideMetroComunasView();
@@ -248,9 +244,6 @@ function renderMetroTimeline(projects, highlightId = null) {
         ? projects
         : ((window.METRO_DATA && window.METRO_DATA.data) ? window.METRO_DATA.data : []);
 
-    const badge = document.getElementById('metro-timeline-count-badge');
-    if (badge) badge.textContent = `${data.length} Proyectos`;
-
     // Gráfico de proyectos por inversión (columna derecha de la vista, inversion.js)
     if (typeof renderMetroInversionChart === 'function') renderMetroInversionChart(data);
 
@@ -398,11 +391,6 @@ function renderMetroTimeline(projects, highlightId = null) {
             x: 0, y: rowY, width: METRO_TL_LABEL_W, height: rowH, fill: rowBg
         }));
 
-        // Borde izquierdo unificado (color corporativo, ya no varía por línea)
-        labelSvg.appendChild(metroSvgEl('rect', {
-            x: 0, y: rowY, width: 4.5, height: rowH, fill: METRO_TL_LINE_COLOR
-        }));
-
         // Línea separadora inferior
         labelSvg.appendChild(metroSvgEl('line', {
             x1: 0, y1: rowY + rowH, x2: METRO_TL_LABEL_W, y2: rowY + rowH,
@@ -420,8 +408,9 @@ function renderMetroTimeline(projects, highlightId = null) {
         // Nombre del Proyecto (multilínea, centrado verticalmente en la fila)
         const totalTextH = lines.length * 13;
         const startY = rowY + (rowH - totalTextH) / 2 + 10;
+        // Alineado con el encabezado "Proyecto / Línea" (padding-left 12px)
         const txtName = metroSvgEl('text', {
-            x: 14,
+            x: 12,
             y: startY,
             fill: isHighlighted ? 'var(--primary)' : labelColor,
             'font-family': "'Plus Jakarta Sans', sans-serif",
@@ -431,7 +420,7 @@ function renderMetroTimeline(projects, highlightId = null) {
 
         lines.forEach((lineStr, lineIdx) => {
             const tspan = metroSvgEl('tspan', {
-                x: 14,
+                x: 12,
                 dy: lineIdx === 0 ? 0 : 13
             });
             tspan.textContent = lineStr;

@@ -21,7 +21,7 @@ var efeState = {
     timelineOpen: false,
     operacionOpen: false,
     cargaOpen: false,
-    tableMode: 'lines'   // vista inicial: red en operación (Servicios Actuales)
+    tableMode: 'lines'   // vista inicial: red en operación (Servicios de Pasajeros)
 };
 if (typeof window !== 'undefined') window.efeState = efeState;
 

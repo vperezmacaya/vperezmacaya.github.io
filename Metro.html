@@ -63,9 +63,9 @@
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 
     <!-- CATLEC Global Stylesheet & Metro Addon -->
-    <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/efe_addons.css?v=20261120_movil">
-    <link rel="stylesheet" href="static/css/metro_addons.css?v=20261218_unidades">
+    <link rel="stylesheet" href="static/css/styles.css?v=20261221_sni">
+    <link rel="stylesheet" href="static/css/efe_addons.css?v=20261221_metro">
+    <link rel="stylesheet" href="static/css/metro_addons.css?v=20261221_tooltips">
 
     <!-- SheetJS for Client-Side Excel Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -122,7 +122,7 @@
         </div>
 
         <!-- Main Content -->
-        <main class="dashboard-content">
+        <main class="dashboard-content catlec-a-ras">
             <div class="efe-dashboard-grid catlec-resizable-grid" id="metro-dashboard-grid">
 
                 <!-- Center Panel: Map -->
@@ -144,83 +144,63 @@
 
                 <!-- Right Panel: KPIs & Projects Table / Details -->
                 <section class="right-panel results-panel">
-                    <!-- Top View Mode Switcher: Líneas Actuales (red en operación, vista inicial) vs Proyectos vs Comunas (Arriba de los KPI) -->
-                    <div class="metro-table-mode-switch"
-                        style="display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--border-color); background: var(--bg-card); flex-shrink: 0;">
-                        <button class="btn btn-xs metro-mode-btn active" id="metro-tab-mode-lines"
-                            onclick="setMetroTableMode('lines')"
-                            style="flex: 1; justify-content: center; font-size: 0.72rem; padding: 0.28rem 0.5rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: var(--primary); color: #ffffff; border: 1px solid var(--primary); transition: all 0.15s ease;">
-                            <i data-lucide="train-front" style="width: 12px; height: 12px;"></i>
-                            <span id="metro-tab-text-lines">Líneas Actuales</span>
+                    <!-- Selector "Líneas Actuales | Proyectos | Comunas" (Líneas es la vista inicial): pestañas
+                         de texto, una en cada tercio; la elegida lleva una línea azul debajo (.active,
+                         setMetroTableMode en Metro/ui.js; estilos .efe-mode-btn en efe_addons.css) -->
+                    <div class="metro-table-mode-switch efe-table-mode-switch" role="tablist" aria-label="Tabla del panel">
+                        <button type="button" class="metro-mode-btn efe-mode-btn active" id="metro-tab-mode-lines" role="tab"
+                            aria-selected="true" onclick="setMetroTableMode('lines')">
+                            <span class="efe-mode-btn-texto" id="metro-tab-text-lines">Líneas Actuales</span>
                         </button>
-                        <button class="btn btn-xs metro-mode-btn" id="metro-tab-mode-projects"
-                            onclick="setMetroTableMode('projects')"
-                            style="flex: 1; justify-content: center; font-size: 0.72rem; padding: 0.28rem 0.5rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); transition: all 0.15s ease;">
-                            <i data-lucide="folder-kanban" style="width: 12px; height: 12px;"></i>
-                            <span id="metro-tab-text-projects">Proyectos</span>
+                        <button type="button" class="metro-mode-btn efe-mode-btn" id="metro-tab-mode-projects" role="tab"
+                            aria-selected="false" onclick="setMetroTableMode('projects')">
+                            <span class="efe-mode-btn-texto" id="metro-tab-text-projects">Proyectos</span>
                         </button>
-                        <button class="btn btn-xs metro-mode-btn" id="metro-tab-mode-comunas"
-                            onclick="setMetroTableMode('comunas')"
-                            style="flex: 1; justify-content: center; font-size: 0.72rem; padding: 0.28rem 0.5rem; border-radius: 4px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); transition: all 0.15s ease;">
-                            <i data-lucide="building-2" style="width: 12px; height: 12px;"></i>
-                            <span id="metro-tab-text-comunas">Comunas</span>
+                        <button type="button" class="metro-mode-btn efe-mode-btn" id="metro-tab-mode-comunas" role="tab"
+                            aria-selected="false" onclick="setMetroTableMode('comunas')">
+                            <span class="efe-mode-btn-texto" id="metro-tab-text-comunas">Comunas</span>
                         </button>
                     </div>
 
-                    <!-- Top KPI Grid -->
-                    <section class="kpi-grid" aria-label="Indicadores Clave">
-                        <div class="card-kpi">
-                            <div class="kpi-icon" id="metro-kpi-icon-1"><i data-lucide="milestone"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-kpi-label-1">Red Operativa (km)</span>
-                                <span class="kpi-value" id="metro-kpi-val-1">—</span>
+                    <!-- Resumen: los KPI bajo un título. En celular, Metro/vista-movil.js lleva solo
+                         .kpi-grid al panel "Resumen" -->
+                    <div class="panel-card catlec-resumen">
+                        <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                        <section class="kpi-grid" aria-label="Indicadores Clave">
+                            <div class="card-kpi">
+                                <div class="kpi-icon" id="metro-kpi-icon-1"><i data-lucide="milestone"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="metro-kpi-label-1">Red Operativa (km)</span>
+                                    <span class="kpi-value" id="metro-kpi-val-1">—</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="card-kpi">
-                            <div class="kpi-icon" id="metro-kpi-icon-2"><i data-lucide="map-pin"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-kpi-label-2">Estaciones Activas</span>
-                                <span class="kpi-value" id="metro-kpi-val-2" style="font-size: 0.95rem;">—</span>
-                                <span class="metro-kpi-sub" id="metro-kpi-sub-2"></span>
+                            <div class="card-kpi">
+                                <div class="kpi-icon" id="metro-kpi-icon-2"><i data-lucide="map-pin"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="metro-kpi-label-2">Estaciones Activas</span>
+                                    <span class="kpi-value" id="metro-kpi-val-2" style="font-size: 0.95rem;">—</span>
+                                    <span class="metro-kpi-sub" id="metro-kpi-sub-2"></span>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Solo en "Líneas Actuales" (setMetroTableMode los oculta en las otras pestañas) -->
-                        <div class="card-kpi metro-kpi-network-only">
-                            <div class="kpi-icon"><i data-lucide="train-front"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label">Líneas en Operación</span>
-                                <span class="kpi-value" id="metro-kpi-network-lines">—</span>
+                            <!-- Solo en "Líneas Actuales" (setMetroTableMode los oculta en las otras pestañas) -->
+                            <div class="card-kpi metro-kpi-network-only">
+                                <div class="kpi-icon"><i data-lucide="train-front"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label">Líneas en Operación</span>
+                                    <span class="kpi-value" id="metro-kpi-network-lines">—</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="card-kpi metro-kpi-network-only">
-                            <div class="kpi-icon"><i data-lucide="users"></i></div>
-                            <div class="kpi-val-container">
-                                <span class="kpi-label" id="metro-kpi-network-trips-label">Viajes (millones)</span>
-                                <span class="kpi-value" id="metro-kpi-network-trips" style="font-size: 0.95rem;">—</span>
+                            <div class="card-kpi metro-kpi-network-only">
+                                <div class="kpi-icon"><i data-lucide="users"></i></div>
+                                <div class="kpi-val-container">
+                                    <span class="kpi-label" id="metro-kpi-network-trips-label">Viajes (millones)</span>
+                                    <span class="kpi-value" id="metro-kpi-network-trips" style="font-size: 0.95rem;">—</span>
+                                </div>
                             </div>
-                        </div>
-                    </section>
-
-                    <!-- Secondary Section: Export Buttons (Estilo DGC.html) -->
-                    <div class="metro-export-toolbar"
-                        style="padding: 0.35rem 0.65rem; border-bottom: 1px solid var(--border-color); background: var(--bg-card); flex-shrink: 0;">
-                        <div style="display: flex; gap: 0.25rem; width: 100%;">
-                            <button class="btn-reset" id="metro-btn-export-excel"
-                                style="flex: 1; padding: 0.28rem 0.4rem; font-size: 0.72rem; justify-content: center; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #10b981; font-weight: 600; cursor: pointer; transition: all 0.15s ease;"
-                                title="Descargar base de datos Metro en Excel (.xlsx) — Proyectos, Líneas Operativas y Comunas">
-                                <i data-lucide="file-spreadsheet" style="width: 12px; height: 12px;"></i>
-                                Exportar Excel
-                            </button>
-                            <button class="btn-reset" id="metro-btn-export-geojson"
-                                style="flex: 1; padding: 0.28rem 0.4rem; font-size: 0.72rem; justify-content: center; background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.3); color: #6366f1; font-weight: 600; cursor: pointer; transition: all 0.15s ease;"
-                                title="Descargar trazados y estaciones oficiales de Metro en GeoJSON">
-                                <i data-lucide="map-pin" style="width: 12px; height: 12px;"></i>
-                                Exportar GeoJSON
-                            </button>
-                        </div>
+                        </section>
                     </div>
 
                     <!-- Table Container View 1: Projects (Shown by default) -->
@@ -400,20 +380,17 @@
                         style="display: none; flex-direction: column; flex: 1; min-height: 0;">
                         <!-- Detail Header -->
                         <div class="detail-view-header">
-                            <button id="metro-btn-detail-back" class="btn-reset"
-                                style="font-size: 0.75rem; padding: 0.35rem 0.65rem;">
+                            <button id="metro-btn-detail-back" class="btn-reset efe-detail-nav-btn">
                                 <i data-lucide="arrow-left" style="width: 13px; height: 13px;"></i>
                                 Volver a la Lista
                             </button>
 
                             <div class="detail-nav-controls"
                                 style="display: flex; align-items: center; gap: 0.35rem; margin-left: auto;">
-                                <button id="metro-btn-detail-prev" class="btn-reset"
-                                    style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" title="Proyecto anterior">
+                                <button id="metro-btn-detail-prev" class="btn-reset efe-detail-nav-btn" title="Proyecto anterior">
                                     <i data-lucide="chevron-left" style="width: 12px; height: 12px;"></i> Anterior
                                 </button>
-                                <button id="metro-btn-detail-next" class="btn-reset"
-                                    style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" title="Siguiente proyecto">
+                                <button id="metro-btn-detail-next" class="btn-reset efe-detail-nav-btn" title="Siguiente proyecto">
                                     Siguiente <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i>
                                 </button>
                             </div>
@@ -421,6 +398,21 @@
                         <div id="metro-detail-view-body" class="detail-view-body" style="overflow-y: auto; flex: 1;">
                             <!-- Populated dynamically -->
                         </div>
+                    </div>
+
+                    <!-- Exportar, bajo la tabla y la ficha (exportMetroToExcel / exportMetroToGeoJSON en Metro/ui.js); estilos .efe-export-* en efe_addons.css -->
+                    <div class="metro-export-toolbar efe-export-toolbar">
+                        <span class="form-label efe-export-rotulo">Exportar a:</span>
+                        <button class="btn-reset efe-export-btn" id="metro-btn-export-excel"
+                            title="Descargar base de datos Metro en Excel (.xlsx) — Proyectos, Líneas Operativas y Comunas">
+                            <i data-lucide="file-spreadsheet"></i>
+                            Excel
+                        </button>
+                        <button class="btn-reset efe-export-btn" id="metro-btn-export-geojson"
+                            title="Descargar trazados y estaciones oficiales de Metro en GeoJSON">
+                            <i data-lucide="map-pin"></i>
+                            GeoJSON
+                        </button>
                     </div>
                 </section>
 
@@ -434,7 +426,6 @@
                             <div class="timeline-header-left">
                                 <i data-lucide="gantt-chart" style="width:14px;height:14px;color:var(--primary);"></i>
                                 <h2 class="timeline-header-title">Cronograma de Expansión Metro de Santiago</h2>
-                                <span id="metro-timeline-count-badge" class="timeline-count-badge">—</span>
                             </div>
                             <div class="timeline-header-right" id="metro-timeline-header-legend"
                                 style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
@@ -501,7 +492,7 @@
 
                 <!-- Full-Width Metro Comunas Panel -->
                 <div id="metro-comunas-full-panel" class="timeline-full-panel"
-                    style="display:none; grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; overflow: hidden;">
+                    style="display:none; grid-column: 1 / -1; height: 100%; min-height: 0; overflow: hidden;">
                     <!-- BANNER KPI SUPERIOR (Comunas) -->
                     <div
                         style="padding: 0.5rem 0.5rem 0.35rem 0.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; flex-shrink: 0; border-bottom: 1px solid var(--border-color);">
@@ -661,7 +652,7 @@
 
                 <!-- Demanda y Operación Full Panel View -->
                 <div id="metro-demanda-full-panel" class="timeline-full-panel"
-                    style="display:none; grid-column: 1 / -1; width: 100%;">
+                    style="display:none; grid-column: 1 / -1;">
 
                     <!-- BANNER KPI SUPERIOR (Demanda y Operación) -->
                     <div
@@ -907,14 +898,14 @@
     <script src="static/js/common/panel-resizer.js?v=20260924_gl2"></script>
     <script src="static/js/common/timeline.js?v=20260920_1"></script>
     <script src="static/js/Metro/state.js?v=20261026_red1"></script>
-    <script src="static/js/Metro/timeline.js?v=20261106_metroinv"></script>
+    <script src="static/js/Metro/timeline.js?v=20261221_sin_franja"></script>
     <script src="static/js/Metro/inversion.js?v=20261106_metroinv"></script>
     <script src="static/js/Metro/comunas.js?v=20261218_unidades"></script>
     <script src="static/js/Metro/demanda.js?v=20261218_unidades"></script>
-    <script src="static/js/Metro/map.js?v=20261120_encuadre"></script>
+    <script src="static/js/Metro/map.js?v=20261221_hover_trazados"></script>
     <script src="static/js/Metro/filters.js?v=20261218_unidades"></script>
-    <script src="static/js/Metro/ui.js?v=20261218_unidades"></script>
-    <script src="static/js/Metro/vista-movil.js?v=20261120_movil"></script>
+    <script src="static/js/Metro/ui.js?v=20261221_a_ras"></script>
+    <script src="static/js/Metro/vista-movil.js?v=20261221_a_ras"></script>
 
     <!-- Nav Menu & View Switcher Script -->
     <script src="static/js/common/nav-menu.js?v=20261120_finanzas"></script>

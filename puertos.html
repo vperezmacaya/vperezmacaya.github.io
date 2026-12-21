@@ -60,8 +60,8 @@
     <link rel="shortcut icon" href="logo/favicon.ico">
 
     <!-- CATLEC Global Stylesheet -->
-    <link rel="stylesheet" href="static/css/styles.css?v=20261120_finanzas">
-    <link rel="stylesheet" href="static/css/puertos_addons.css?v=20261120_puertos3">
+    <link rel="stylesheet" href="static/css/styles.css?v=20261221_sni">
+    <link rel="stylesheet" href="static/css/puertos_addons.css?v=20261221_resumen">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
@@ -93,11 +93,6 @@
                 <span class="top-navbar-title">Observatorio de Infraestructura - Puertos (Región del Biobío)</span>
             </div>
             <div class="top-navbar-right" style="display: flex; align-items: center; gap: 0.45rem;">
-                <button class="top-navbar-btn" id="btn-export-excel"
-                    title="Descargar base de datos de puertos en Excel (.xlsx)">
-                    <i data-lucide="file-spreadsheet" style="width: 13px; height: 13px;"></i>
-                    <span>Exportar Excel</span>
-                </button>
                 <button class="top-navbar-btn" id="btn-open-about"
                     title="Acerca de este módulo (Fuentes oficiales y Metodología)">
                     <i data-lucide="info" style="width: 13px; height: 13px;"></i>
@@ -134,45 +129,49 @@
 
             <!-- ── VISTA 1: RESUMEN DE CARGA ────────────────────────────────────── -->
             <div class="vis-container puertos-view-wrapper" id="vis-container-resumen" style="display: flex;">
-                <!-- Fila de KPIs -->
-                <div class="puertos-kpi-row">
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="boxes"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-total-carga-label">Carga Total (t)</span>
-                            <span class="kpi-value" id="kpi-total-carga" style="font-size: 0.95rem;">-</span>
+                <!-- Resumen: los KPI de la vista bajo un título. En celular, Puertos/vista-movil.js
+                     lleva solo .puertos-kpi-row al panel "Resumen" y el recuadro se oculta -->
+                <div class="panel-card catlec-resumen puertos-resumen">
+                    <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                    <div class="puertos-kpi-row">
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="boxes"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-total-carga-label">Carga Total (t)</span>
+                                <span class="kpi-value" id="kpi-total-carga" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="calendar"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Promedio Anual (t)</span>
-                            <span class="kpi-value" id="kpi-avg-carga" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Años 2019 - 2025</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Promedio Anual (t)</span>
+                                <span class="kpi-value" id="kpi-avg-carga" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Años 2019 - 2025</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="arrow-up-right"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-embarque-exterior-label">Embarque Exterior (t)</span>
-                            <span class="kpi-value" id="kpi-embarque-exterior" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Carga exportada</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="arrow-up-right"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-embarque-exterior-label">Embarque Exterior (t)</span>
+                                <span class="kpi-value" id="kpi-embarque-exterior" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Carga exportada</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="arrow-down-left"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-desembarque-exterior-label">Desembarque Exterior (t)</span>
-                            <span class="kpi-value" id="kpi-desembarque-exterior" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Carga importada</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="arrow-down-left"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-desembarque-exterior-label">Desembarque Exterior (t)</span>
+                                <span class="kpi-value" id="kpi-desembarque-exterior" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Carga importada</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="shuffle"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-cabotaje-transito-label">Cabotaje y Tránsito (t)</span>
-                            <span class="kpi-value" id="kpi-cabotaje-transito" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Fletes reg./internacionales</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="shuffle"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-cabotaje-transito-label">Cabotaje y Tránsito (t)</span>
+                                <span class="kpi-value" id="kpi-cabotaje-transito" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Fletes reg./internacionales</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -256,43 +255,47 @@
 
             <!-- ── VISTA 2: CONTENEDORES Y TEUS ────────────────────────────────── -->
             <div class="vis-container puertos-view-wrapper" id="vis-container-contenedores" style="display: none;">
-                <!-- Fila de KPIs -->
-                <div class="puertos-kpi-row">
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="package"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-total-teus-label">Total TEUs</span>
-                            <span class="kpi-value" id="kpi-total-teus" style="font-size: 0.95rem;">-</span>
+                <!-- Resumen: los KPI de la vista bajo un título. En celular, Puertos/vista-movil.js
+                     lleva solo .puertos-kpi-row al panel "Resumen" y el recuadro se oculta -->
+                <div class="panel-card catlec-resumen puertos-resumen">
+                    <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                    <div class="puertos-kpi-row">
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="package"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-total-teus-label">Total TEUs</span>
+                                <span class="kpi-value" id="kpi-total-teus" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="calendar"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Promedio Anual TEUs</span>
-                            <span class="kpi-value" id="kpi-avg-teus" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Años 2019 - 2025</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Promedio Anual TEUs</span>
+                                <span class="kpi-value" id="kpi-avg-teus" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Años 2019 - 2025</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="box"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-c40-unidades-label">Contenedores 40 pies</span>
-                            <span class="kpi-value" id="kpi-c40-unidades" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="box"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-c40-unidades-label">Contenedores 40 pies</span>
+                                <span class="kpi-value" id="kpi-c40-unidades" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="box"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-c20-unidades-label">Contenedores 20 pies</span>
-                            <span class="kpi-value" id="kpi-c20-unidades" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="box"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-c20-unidades-label">Contenedores 20 pies</span>
+                                <span class="kpi-value" id="kpi-c20-unidades" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="scale"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label">Ratio 40 ft / 20 ft (veces)</span>
-                            <span class="kpi-value" id="kpi-ratio-c40-c20" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext">Preferencia de formato</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="scale"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label">Ratio 40 ft / 20 ft (veces)</span>
+                                <span class="kpi-value" id="kpi-ratio-c40-c20" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext">Preferencia de formato</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -370,34 +373,38 @@
 
             <!-- ── VISTA 3: TIPOLOGÍA DE CARGA ─────────────────────────────────── -->
             <div class="vis-container puertos-view-wrapper" id="vis-container-tipologia" style="display: none;">
-                <!-- Fila de KPIs -->
-                <div class="puertos-kpi-row puertos-kpi-row-4">
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="package"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-carga-contenedores-label">Carga en Contenedores (t)</span>
-                            <span class="kpi-value" id="kpi-carga-contenedores" style="font-size: 0.95rem;">-</span>
+                <!-- Resumen: los KPI de la vista bajo un título. En celular, Puertos/vista-movil.js
+                     lleva solo .puertos-kpi-row al panel "Resumen" y el recuadro se oculta -->
+                <div class="panel-card catlec-resumen puertos-resumen">
+                    <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                    <div class="puertos-kpi-row puertos-kpi-row-4">
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="package"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-carga-contenedores-label">Carga en Contenedores (t)</span>
+                                <span class="kpi-value" id="kpi-carga-contenedores" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="droplet"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-granel-liquido-label">Granel Líquido/Gaseoso (t)</span>
-                            <span class="kpi-value" id="kpi-granel-liquido" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="droplet"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-granel-liquido-label">Granel Líquido/Gaseoso (t)</span>
+                                <span class="kpi-value" id="kpi-granel-liquido" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="mountain"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-granel-solido-label">Granel Sólido (t)</span>
-                            <span class="kpi-value" id="kpi-granel-solido" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="mountain"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-granel-solido-label">Granel Sólido (t)</span>
+                                <span class="kpi-value" id="kpi-granel-solido" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="package-open"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-carga-suelta-label">Carga Suelta / General (t)</span>
-                            <span class="kpi-value" id="kpi-carga-suelta" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="package-open"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-carga-suelta-label">Carga Suelta / General (t)</span>
+                                <span class="kpi-value" id="kpi-carga-suelta" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -465,43 +472,47 @@
 
             <!-- ── VISTA 4: CONECTIVIDAD TERRESTRE Y PEAJES ────────────────────── -->
             <div class="vis-container puertos-view-wrapper" id="vis-container-terrestre" style="display: none;">
-                <!-- Fila de KPIs -->
-                <div class="puertos-kpi-row">
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="truck"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-total-pasadas-peaje-label">Pasadas de Camiones</span>
-                            <span class="kpi-value" id="kpi-total-pasadas-peaje" style="font-size: 0.95rem;">-</span>
+                <!-- Resumen: los KPI de la vista bajo un título. En celular, Puertos/vista-movil.js
+                     lleva solo .puertos-kpi-row al panel "Resumen" y el recuadro se oculta -->
+                <div class="panel-card catlec-resumen puertos-resumen">
+                    <h2 class="panel-title catlec-resumen-titulo">Resumen:</h2>
+                    <div class="puertos-kpi-row">
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="truck"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-total-pasadas-peaje-label">Pasadas de Camiones</span>
+                                <span class="kpi-value" id="kpi-total-pasadas-peaje" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="truck"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-camiones-3mas-ejes-label">Camiones 3 y más ejes (pasadas)</span>
-                            <span class="kpi-value" id="kpi-camiones-3mas-ejes" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext" id="kpi-camiones-3mas-ejes-sub">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="truck"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-camiones-3mas-ejes-label">Camiones 3 y más ejes (pasadas)</span>
+                                <span class="kpi-value" id="kpi-camiones-3mas-ejes" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext" id="kpi-camiones-3mas-ejes-sub">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="truck"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-camiones-2ejes-label">Camiones de 2 ejes (pasadas)</span>
-                            <span class="kpi-value" id="kpi-camiones-2ejes" style="font-size: 0.95rem;">-</span>
-                            <span class="kpi-subtext" id="kpi-camiones-2ejes-sub">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="truck"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-camiones-2ejes-label">Camiones de 2 ejes (pasadas)</span>
+                                <span class="kpi-value" id="kpi-camiones-2ejes" style="font-size: 0.95rem;">-</span>
+                                <span class="kpi-subtext" id="kpi-camiones-2ejes-sub">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="refresh-cw"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-reestibas-transbordos-label">Re-estibas y Transbordos (t)</span>
-                            <span class="kpi-value" id="kpi-reestibas-transbordos" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="refresh-cw"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-reestibas-transbordos-label">Re-estibas y Transbordos (t)</span>
+                                <span class="kpi-value" id="kpi-reestibas-transbordos" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-kpi">
-                        <div class="kpi-icon"><i data-lucide="globe"></i></div>
-                        <div class="kpi-val-container">
-                            <span class="kpi-label" id="kpi-transito-internacional-label">Tránsito Internacional (t)</span>
-                            <span class="kpi-value" id="kpi-transito-internacional" style="font-size: 0.95rem;">-</span>
+                        <div class="card-kpi">
+                            <div class="kpi-icon"><i data-lucide="globe"></i></div>
+                            <div class="kpi-val-container">
+                                <span class="kpi-label" id="kpi-transito-internacional-label">Tránsito Internacional (t)</span>
+                                <span class="kpi-value" id="kpi-transito-internacional" style="font-size: 0.95rem;">-</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -560,6 +571,16 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Exportar (exportPuertosExcel, Puertos/export.js): al pie, común a las cuatro vistas -->
+            <div class="puertos-exportar">
+                <span class="form-label">Exportar a:</span>
+                <button class="btn-reset" id="btn-export-excel"
+                    title="Descargar base de datos de puertos en Excel (.xlsx)">
+                    <i data-lucide="file-spreadsheet" style="width: 13px; height: 13px;"></i>
+                    Excel
+                </button>
             </div>
 
         </main>
@@ -677,7 +698,7 @@
     <script src="static/js/Puertos/terrestre.js?v=20260925_2"></script>
     <script src="static/js/Puertos/mapa.js?v=20261120_puertos3"></script>
     <script src="static/js/Puertos/export.js"></script>
-    <script src="static/js/Puertos/vista-movil.js?v=20261120_puertos"></script>
+    <script src="static/js/Puertos/vista-movil.js?v=20261221_resumen"></script>
     <script src="static/js/Puertos/ui.js?v=20261120_puertos"></script>
     <!-- Script Controlador del Modal Acerca de -->
     <script src="static/js/common/about-modal.js"></script>

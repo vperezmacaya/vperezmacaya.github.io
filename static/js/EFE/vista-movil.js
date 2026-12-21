@@ -3,11 +3,11 @@
 // pantalla con common/movil.js (CatlecMovil), como DGC. La visualización (el
 // mapa, o la vista de pantalla completa) ocupa todo el alto y lo demás se abre
 // encima:
-// - Barra "Servicios Actuales | Proyectos" bajo el menú ☰ (.efe-movil-modo,
+// - Barra "Servicios de Pasajeros | Proyectos" bajo el menú ☰ (.efe-movil-modo,
 //   solo en la visualización Mapa): el mismo selector del panel derecho, que
 //   cambia la tabla, los KPI y la etiqueta del botón de la lista.
-// - "Servicios 10" / "Proyectos 20": el panel con la tabla del modo elegido y
-//   las descargas Excel / GeoJSON. Tocar un proyecto cierra la lista y abre su
+// - "Servicios 10" / "Proyectos 20": el panel con la tabla del modo elegido y,
+//   al pie, las descargas Excel / GeoJSON. Tocar un proyecto cierra la lista y abre su
 //   ficha sobre el mapa (al cerrarla se vuelve a la lista); tocar un servicio
 //   cierra la lista y lo muestra en el mapa.
 // - "Resumen": los KPI de la visualización abierta, los mismos de escritorio
@@ -52,10 +52,11 @@ function efeSetupVistaMovil() {
         prefijo: 'efe',
         vistaActiva: efeVistaActiva,
         lista: {
+            // Las descargas, al pie bajo la tabla (como en escritorio)
             nodos: [
-                document.querySelector('.efe-export-toolbar'),
                 efeTableContainerView,
-                lineasView
+                lineasView,
+                document.querySelector('.efe-export-toolbar')
             ],
             etiqueta: () => {
                 if (efeState.tableMode === 'lines') {
@@ -78,7 +79,7 @@ function efeSetupVistaMovil() {
         mapa: () => efeMap
     });
 
-    // Selector "Servicios Actuales | Proyectos": en celular, como barra bajo el menú ☰
+    // Selector "Servicios de Pasajeros | Proyectos": en celular, como barra bajo el menú ☰
     const modo = document.querySelector('.efe-table-mode-switch');
     const subheader = document.querySelector('.view-subheader');
     if (modo && subheader) {

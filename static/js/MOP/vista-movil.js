@@ -2,7 +2,7 @@
 // MOP en pantallas chicas, como DGC (common/movil.js y common/filter-drawer.js).
 //
 // Tablet (769-1100 px): el mapa y la tabla (con los KPI) lado a lado; el panel
-// izquierdo (filtros, búsqueda y "Análisis") se despliega sobre el mapa con la
+// izquierdo (filtros y búsqueda) se despliega sobre el mapa con la
 // pestaña de CatlecMovil.crearPanelLateral (no en Inversión histórica, que
 // tiene filtros propios y no usa ese panel).
 //
@@ -15,8 +15,7 @@
 //   vuelve a la lista.
 // - "Resumen": los KPI de la visualización abierta, los mismos de escritorio
 //   (los del Mapa, los de Contratos y contratistas y los de Inversión
-//   histórica; Costo por región y servicio no tiene), y los donuts de
-//   "Análisis" (salvo en Inversión histórica).
+//   histórica; Costo por región y servicio no tiene).
 // Las vistas de costos, contratos e histórica van en una columna con scroll
 // interno (mop_addons.css).
 let mopMovil = null;          // CatlecMovil.init
@@ -78,7 +77,7 @@ function mopSetupVistaMovil() {
     mopPanelLateral = CatlecMovil.crearPanelLateral({
         grid,
         panel: grid.querySelector(':scope > .left-panel'),
-        etiqueta: 'Filtros y análisis',
+        etiqueta: 'Filtros',
         contar: () => mopFilterSummary().count,
         visible: () => mopVistaActiva() !== 'historica',
         mapa: () => mopProjectMap
@@ -113,9 +112,7 @@ function mopSetupVistaMovil() {
                 map: document.querySelector('#mop-right-panel .mop-kpi-row'),
                 contratos: document.querySelector('#mop-view-contratos .mop-kpi-row'),
                 historica: document.querySelector('#mop-view-historica .mop-kpi-row')
-            },
-            extra: [grid.querySelector('.panel-card-analytics')],
-            extraVisible: (vista) => vista !== 'historica'
+            }
         },
         ficha: mopFicha,
         mapa: () => mopProjectMap

@@ -311,7 +311,7 @@ function calculateEfeTotalSatisfaction(year) {
 
 // ── 1. Top KPI Banner ─────────────────────────────────────────────────────────
 // Pasajeros del último año, satisfacción ponderada y estaciones en operación de
-// los servicios dados. También los usan los KPI de "Servicios Actuales" (filters.js).
+// los servicios dados. También los usan los KPI de "Servicios de Pasajeros" (filters.js).
 function efeComputeOperationTotals(lines) {
     const allLines = (window.EFE_DATA && window.EFE_DATA.lines) ? window.EFE_DATA.lines : [];
     const demandSummary = window.EFE_DATA?.demand_summary || {};

@@ -4070,13 +4070,12 @@ footer {
     line-height: 1.45;
 }
 
-/* ── Barra de métrica y mini-KPIs de mapas coropléticos (SNI y MOP) ──────────
-   Replica el layout y diseño de .efe-table-mode-switch (EFE.html). */
+/* ── Barra de métrica y mini-KPIs de mapas coropléticos (SNI) ─────────────────
+   Pestañas de texto sin píldoras, todas del mismo ancho; la elegida lleva una
+   línea azul delgada bajo su texto (como .efe-mode-btn de EFE y Metro). */
 .map-metric-toolbar {
     display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.4rem 0.5rem;
+    padding: 0 0.5rem;
     border-bottom: 1px solid var(--border-color);
     background: var(--bg-card);
     flex-shrink: 0;
@@ -4086,31 +4085,44 @@ footer {
 
 .map-metric-btn {
     flex: 1;
-    justify-content: center;
-    font-size: 0.7rem;
-    padding: 0.26rem 0.35rem;
-    border-radius: 4px;
-    font-weight: 600;
-    cursor: pointer;
+    min-width: 0;
     display: flex;
-    align-items: center;
-    gap: 0.25rem;
+    justify-content: center;
+    padding: 0;
+    border: none;
     background: transparent;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
-    transition: all 0.15s ease;
-    white-space: nowrap;
+    cursor: pointer;
+    font-family: var(--font-sans);
 }
 
-.map-metric-btn:hover {
+.map-metric-btn > span {
+    position: relative;
+    padding: 0.5rem 0 0.55rem;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--transition-fast);
+}
+
+.map-metric-btn:hover > span,
+.map-metric-btn.active > span {
     color: var(--text-primary);
-    border-color: var(--text-muted);
 }
 
 .map-metric-btn.active {
+    cursor: default;
+}
+
+.map-metric-btn.active > span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
     background: var(--primary);
-    color: #ffffff;
-    border: 1px solid var(--primary);
 }
 
 .map-metric-mini-kpis {
@@ -4175,4 +4187,234 @@ footer {
 
 .catlec-map-tooltip--fixed.visible {
     opacity: 1;
+}
+
+/* ─── Vista de mapa "a ras" (DGC, MOP, EFE y Metro) ──────────────────────────
+   <main class="dashboard-content catlec-a-ras"> con la grilla .catlec-resizable-grid
+   (filtros | mapa | separador | KPI y tabla):
+   - Filtros y búsqueda (.panel-card-filters.catlec-filtros): controles grandes; en
+     escritorio, una columna recta de alto completo pegada al borde izquierdo, con
+     los botones abajo. Vale también en el panel lateral de tablet y en el panel de
+     filtros de celular (CatlecFilterDrawer).
+   - Mapa (escritorio y tablet): sin tarjeta, llega a la barra de vistas, al pie y
+     al borde izquierdo (o a los filtros). La grilla conserva su margen arriba y
+     abajo para la tabla; filtros y mapa lo recuperan con márgenes negativos (la
+     grilla recorta en su borde de relleno, así que no se cortan). Hacia la tabla
+     queda el espacio del separador arrastrable.
+   - "Resumen:" (.catlec-resumen): recuadro con título sobre los KPI de la tabla.
+   - Barra de la ficha (escritorio y tablet): ocupa el lugar de la fila de nombres
+     de columna de la lista y se ve igual (.table-header-wrapper, .data-table th).
+   Cada módulo agrega en su addon lo que depende de sus vistas (márgenes de las
+   vistas de pantalla completa). */
+.catlec-filtros {
+    padding: 0.9rem 1rem;
+    gap: 1rem;
+    z-index: 50;
+}
+
+.catlec-filtros-titulo {
+    margin: 0;
+    padding-bottom: 0.6rem;
+    font-size: 0.95rem;
+}
+
+.catlec-filtros-grupo {
+    gap: 0.35rem;
+}
+
+/* Cada desplegable sobre los filtros de más abajo (el 1.º grupo es el buscador) */
+.catlec-filtros-grupo:nth-of-type(2) { position: relative; z-index: 50; }
+.catlec-filtros-grupo:nth-of-type(3) { position: relative; z-index: 40; }
+.catlec-filtros-grupo:nth-of-type(4) { position: relative; z-index: 30; }
+.catlec-filtros-grupo:nth-of-type(5) { position: relative; z-index: 20; }
+.catlec-filtros-grupo:nth-of-type(6) { position: relative; z-index: 10; }
+
+.catlec-filtros .form-label {
+    font-size: 0.78rem;
+}
+
+.catlec-filtros .form-input {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.catlec-filtros .search-wrapper .form-input {
+    padding-left: 2.1rem;
+}
+
+.catlec-filtros .multiselect-option {
+    font-size: 0.8rem;
+}
+
+/* Barra superior del desplegable ("(Seleccionar Todas)" y opciones como
+   "Excluir interregionales" de DGC) */
+.catlec-filtros .multiselect-actions .multiselect-option {
+    padding: 0.2rem 0;
+}
+
+.catlec-filtros .select-all-option {
+    font-weight: 700;
+}
+
+.catlec-filtros-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.catlec-filtros-descargas {
+    display: flex;
+    gap: 0.4rem;
+}
+
+/* Rótulo "Exportar a:", separado de "Restablecer Filtros" */
+.catlec-filtros-exportar {
+    margin-top: 0.5rem;
+}
+
+.catlec-filtros-acciones .btn-reset {
+    flex: 1;
+    justify-content: center;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.catlec-resumen {
+    flex-shrink: 0;
+    padding: 0.55rem 0.65rem 0.65rem;
+    gap: 0.45rem;
+}
+
+.catlec-resumen-titulo {
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+    font-size: 0.85rem;
+}
+
+/* Las tarjetas van sin sombra propia: ya la lleva el recuadro */
+.catlec-resumen .card-kpi {
+    box-shadow: none;
+}
+
+@media (min-width: 769px) {
+    .dashboard-content.catlec-a-ras {
+        padding: 0 0.5rem 0 0;
+    }
+
+    .catlec-a-ras > .catlec-resizable-grid {
+        padding: 0.5rem 0;
+    }
+
+    .catlec-a-ras > .catlec-resizable-grid > .map-panel {
+        height: auto;
+        margin: -0.5rem 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .catlec-a-ras > .catlec-resizable-grid > .map-panel > .maplibregl-map {
+        border: none;
+        border-radius: 0;
+    }
+
+    .catlec-a-ras .right-panel .detail-view-header {
+        min-height: 32px;     /* el alto de la fila de encabezados de la lista */
+        padding: 0 0.35rem;
+        background-color: #e5e7eb;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .catlec-a-ras .right-panel .detail-view-header .btn-reset {
+        padding: 0.3rem 0.45rem;
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        color: var(--text-secondary);
+        font-family: var(--font-heading);
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .catlec-a-ras .right-panel .detail-view-header .btn-reset:hover {
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--primary);
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    /* Panel de filtros desplegado sobre el mapa: columna recta de alto completo */
+    .catlec-a-ras .catlec-con-panel-lateral > .catlec-panel-lateral {
+        padding: 0;
+    }
+
+    .catlec-a-ras .catlec-con-panel-lateral > .catlec-panel-lateral > .catlec-filtros {
+        flex: 1 0 auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+@media (min-width: 1101px) {
+    /* Pegado a la columna de filtros (EFE no tiene: su mapa ya parte en el borde) */
+    .catlec-a-ras > .catlec-resizable-grid > .left-panel + .map-panel {
+        margin-left: -0.5rem;
+    }
+
+    .catlec-a-ras > .catlec-resizable-grid > .left-panel {
+        height: auto;
+        margin: -0.5rem 0;
+    }
+
+    .catlec-a-ras > .catlec-resizable-grid > .left-panel > .catlec-filtros {
+        flex: 1 0 auto;
+        border: none;
+        border-right: 1px solid var(--border-color);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 1.2rem 1.1rem 1.3rem;
+        /* La separación crece con el alto de la pantalla (con 5 filtros, como MOP,
+           todo cabe sin barra de desplazamiento desde ~800 px de alto) */
+        gap: clamp(0.85rem, 2.5vh, 2.25rem);
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros-titulo {
+        font-size: 1.05rem;
+        padding-bottom: 0.8rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros-grupo {
+        gap: 0.45rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros .form-label {
+        font-size: 0.84rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros .form-input {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.92rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros .search-wrapper .form-input {
+        padding-left: 2.3rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros-acciones {
+        margin-top: auto;
+        gap: 0.5rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros-descargas {
+        gap: 0.5rem;
+    }
+
+    .catlec-a-ras .left-panel .catlec-filtros-acciones .btn-reset {
+        padding: 0.7rem 0.6rem;
+        font-size: 0.88rem;
+    }
 }

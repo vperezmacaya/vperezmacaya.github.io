@@ -8,7 +8,7 @@
     display: grid;
     /* Filtros | mapa de proyectos | tabla. La última columna es el ancho de la
        tabla, ajustable con el separador (common/panel-resizer.js → --catlec-table-width). */
-    grid-template-columns: 260px minmax(0, 1fr) var(--catlec-table-width, 774px);
+    grid-template-columns: 260px minmax(0, 1fr) var(--catlec-table-width, 600px);
     gap: 0.5rem;
     width: 100%;
     height: 100%;
@@ -17,10 +17,10 @@
 }
 
 /* Pantallas chicas, como DGC (MOP/vista-movil.js):
-   - Tablet (769-1100 px): mapa y tabla lado a lado; el panel de filtros y
-     "Análisis" se despliega sobre el mapa con la pestaña de
+   - Tablet (769-1100 px): mapa y tabla lado a lado; el panel de filtros
+     se despliega sobre el mapa con la pestaña de
      CatlecMovil.crearPanelLateral. La tabla ocupa a lo sumo el 55% del ancho
-     y se desplaza en horizontal (con sus 769 px mínimos dejaba al mapa sin ancho).
+     y se desplaza en horizontal (con sus 500 px mínimos).
    - Celular (≤ 768 px): una sola pantalla (CatlecMovil): el mapa a todo el
      alto y, encima, filtros (CatlecFilterDrawer), "Lista", "Resumen" y la ficha.
    - En ambos, las vistas de costos, contratos e histórica van en una columna
@@ -93,13 +93,13 @@
     .mop-grid .table-body-wrapper,
     #mop-hoja-lista .table-header-wrapper,
     #mop-hoja-lista .table-body-wrapper {
-        min-width: 769px;
+        min-width: 500px;   /* MOP_TABLE_MIN_WIDTH (main.js) */
     }
 }
 
 @media (min-width: 769px) and (max-width: 1100px) {
     .mop-grid {
-        grid-template-columns: minmax(0, 1fr) min(var(--catlec-table-width, 774px), 55%);
+        grid-template-columns: minmax(0, 1fr) min(var(--catlec-table-width, 600px), 55%);
     }
 
     /* La pestaña del panel izquierdo, a media altura: arriba a la izquierda
@@ -166,6 +166,23 @@
 
     .mop-grid .mop-kpi-row.mop-kpi-row--4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Filtros, mapa sin tarjeta, "Resumen:" y barra de la ficha: vista "a ras"
+   compartida con DGC (.catlec-a-ras en styles.css). La página ya no tiene margen
+   izquierdo: las vistas que no tienen la columna de filtros a su izquierda lo
+   recuperan (Inversión histórica en escritorio; todas en tablet, donde los
+   filtros son un panel desplegable). */
+@media (min-width: 769px) {
+    .catlec-a-ras > .mop-grid--sin-panel > .mop-view-panel {
+        margin-left: 0.5rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    .catlec-a-ras > .mop-grid > .mop-view-panel {
+        margin-left: 0.5rem;
     }
 }
 
@@ -490,34 +507,25 @@
     table-layout: fixed;
     width: 100%;
 }
-/* Código BIP */
+/* Columnas: nombre, servicio, etapa y costo de la etapa (el código BIP y la
+   región están en la ficha) */
+/* Nombre: toma el ancho restante */
 .data-table.mop-data-table th:nth-child(1),
 .data-table.mop-data-table td:nth-child(1) {
-    width: 96px;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-}
-/* Nombre: toma el ancho restante */
-.data-table.mop-data-table th:nth-child(2),
-.data-table.mop-data-table td:nth-child(2) {
     width: auto;
 }
-/* Servicio (sin "Dirección de"), etapa(s) y región; los textos largos pasan a dos líneas */
+/* Servicio (sin "Dirección de") y etapa(s); los textos largos pasan a dos líneas */
+.data-table.mop-data-table th:nth-child(2),
+.data-table.mop-data-table td:nth-child(2) {
+    width: 130px;
+}
 .data-table.mop-data-table th:nth-child(3),
 .data-table.mop-data-table td:nth-child(3) {
-    width: 130px;
-}
-.data-table.mop-data-table th:nth-child(4),
-.data-table.mop-data-table td:nth-child(4) {
     width: 100px;
 }
-.data-table.mop-data-table th:nth-child(5),
-.data-table.mop-data-table td:nth-child(5) {
-    width: 130px;
-}
-/* Inversión estimada (MM$ de 2026), alineada a la derecha */
-.data-table.mop-data-table th:nth-child(6),
-.data-table.mop-data-table td:nth-child(6) {
+/* Costo de la etapa (MM$ de 2026), alineado a la derecha */
+.data-table.mop-data-table th:nth-child(4),
+.data-table.mop-data-table td:nth-child(4) {
     width: 122px;
     text-align: right;
     white-space: nowrap;
@@ -683,7 +691,7 @@
     overflow: hidden;
 }
 
-/* Vistas de otra base (Inversión histórica): sin el panel de filtros y Análisis
+/* Vistas de otra base (Inversión histórica): sin el panel de filtros
    de la cartera actual, a todo el ancho (MOP_VIEWS_SIN_PANEL de contratos.js) */
 .mop-grid--sin-panel > .left-panel {
     display: none;

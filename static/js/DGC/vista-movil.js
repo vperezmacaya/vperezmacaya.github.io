@@ -9,8 +9,7 @@
 //   al cerrar la ficha se vuelve a la lista.
 // - "Resumen": los KPI de la visualización abierta, los mismos de escritorio
 //   (.kpi-grid en el Mapa; la fila de tarjetas de cada vista de pantalla
-//   completa, que así no ocupa la pantalla), y los gráficos de "Análisis"
-//   (.panel-card-analytics).
+//   completa, que así no ocupa la pantalla).
 // Los filtros tienen su propio panel (CatlecFilterDrawer, DGC/ui.js).
 //
 // Tablet (769-1100 px): mapa y tabla lado a lado, con el panel izquierdo
@@ -40,7 +39,7 @@ function dgcActualizarBotonVista() {
 
 // ─── Tablet (769-1100 px): panel izquierdo plegable ────────────────────────────
 // El mapa y la tabla (con los KPI) se ven lado a lado; el panel izquierdo
-// (filtros, búsqueda y "Análisis") se despliega sobre el mapa con la pestaña
+// (filtros y búsqueda) se despliega sobre el mapa con la pestaña
 // de CatlecMovil.crearPanelLateral, que muestra cuántos filtros hay activos.
 let dgcPanelLateral = null;
 
@@ -53,7 +52,7 @@ function dgcSetupPanelTablet() {
     dgcPanelLateral = CatlecMovil.crearPanelLateral({
         grid: document.querySelector('.dashboard-grid'),
         panel: document.querySelector('.dashboard-grid > .left-panel'),
-        etiqueta: 'Filtros y análisis',
+        etiqueta: 'Filtros',
         contar: () => (typeof dgcFilterSummary === 'function' ? dgcFilterSummary().count : 0),
         mapa: () => leafletMap
     });
@@ -91,8 +90,7 @@ function dgcSetupVistaMovil() {
                 contracts: filaKpi('contracts-analysis-full-panel'),
                 bidders: filaKpi('bidders-full-panel'),
                 finanzas: document.querySelector('#finanzas-full-panel .dgc-fv-kpis')
-            },
-            extra: [document.querySelector('.panel-card-analytics')]
+            }
         },
         ficha: dgcFicha,
         mapa: () => leafletMap

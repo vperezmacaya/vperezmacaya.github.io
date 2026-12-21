@@ -1,5 +1,5 @@
 // ─── Datos que se cargan al usarlos (no en la carga inicial de DGC.html) ──────
-// Estados financieros (pestaña Finanzas de la ficha, vista "Estados Financieros de las
+// Estados financieros (pestaña "Estados Financieros" de la ficha, vista "Estados Financieros de las
 // Concesionarias" y hoja del Excel) y tarifas de peaje (pestaña Tarifas). Mismo patrón que
 // MOP_VIEW_DATA de MOP/contratos.js. Las rutas llevan "static/data/<archivo>?v=" literal:
 // así el ETL (scripts/etl/__init__.py) les sube la versión de caché cuando el archivo cambia.

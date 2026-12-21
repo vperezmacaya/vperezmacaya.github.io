@@ -1,6 +1,7 @@
 // ─── static/js/EFE/map.js ──────────────────────────────────────────────────────
 // Mapa de EFE con MapLibre GL (WebGL). Las utilidades comunes (mapa base,
-// tooltip, vuelos, geometría, leyenda) vienen de CatlecMapGL (common/map-gl.js).
+// vuelos, geometría, leyenda) vienen de CatlecMapGL (common/map-gl.js).
+// Sin tooltips: ni los íconos ni los trazados ni las estaciones muestran uno.
 //
 // - WebGL redibuja los vectores en cada cuadro: durante el zoom las líneas
 //   mantienen su grosor y su forma correcta.
@@ -325,7 +326,7 @@ function efeGetShapeStyle(feature, ctx) {
     }
 }
 
-// Estilo DOM de un ícono de proyecto: escala, color, z-index, fan-out y tooltip
+// Estilo DOM de un ícono de proyecto: escala, color, z-index y fan-out
 function efeApplyMarkerState(marker, ctx) {
     const { selectedName, hoveredName, selectedLine, selectedProj } = ctx;
     if (!marker || !marker.getElement) return;
@@ -447,19 +448,6 @@ function efeApplyMarkerState(marker, ctx) {
         }
     }
 
-    // Solo reescribir el tooltip si su contenido cambió: hacerlo en cada
-    // actualización re-renderiza y reposiciona el tooltip abierto (parpadeo).
-    const N = clusterMembers.length;
-    if (marker.setTooltipContent) {
-        const tipHtml = (N > 1 && !isClusterActive)
-            ? `<strong>${N} proyectos en este lugar</strong>`
-            : `<strong>${marker.projectName}</strong><br><span style="color:#94a3b8;font-size:0.7rem">${marker.projectFilial || ''}</span>`;
-        if (marker._efeTipHtml !== tipHtml) {
-            marker.setTooltipContent(tipHtml);
-            marker._efeTipHtml = tipHtml;
-        }
-    }
-
     const badge = pulse.querySelector('.marker-cluster-badge');
     if (badge) {
         if (selectedName || selectedLine || isClusterActive) {
@@ -525,7 +513,7 @@ function efeResetMap() {
     efeApplyDefaultMapView(true);
 }
 
-// ─── Operating Lines (Servicios Actuales) Map Interaction ──────────────────
+// ─── Operating Lines (Servicios de Pasajeros) Map Interaction ──────────────────
 function efeSelectOperatingLine(lineName) {
     if (!lineName) {
         efeState.selectedOperatingLine = null;
@@ -595,15 +583,11 @@ const STATIONS_MIN_ZOOM = 11 - CatlecMapGL.ZOOM_OFFSET;
 const EFE_DEFAULT_CENTER = [-71.5430, -35.6751];
 const EFE_DEFAULT_ZOOM = 5 - CatlecMapGL.ZOOM_OFFSET;
 
-// Capas consultables al pasar el mouse (de arriba hacia abajo)
-const EFE_HOVER_LAYERS = ['efe-stations'];
-
+let efeMapHoverCod = null;         // trazado bajo el cursor (hover desde el mapa)
 let efeMapReady = false;           // true cuando el estilo y las capas están cargados
 let efeLineCods = new Set();       // CODs con geometría lineal en la fuente 'efe-shapes'
 let efeStationsInfo = [];          // estaciones EFE precalculadas (id, stInfo, servicios, proyectos)
-let efeTooltip = null;             // tooltip único del mapa (CatlecMapGL.createTooltip)
 let efeIsDragClick = () => false;  // click que el navegador dispara al soltar un arrastre
-let efeMapHoverKey = null;         // elemento del mapa bajo el cursor (no íconos)
 
 // ─── Inicialización ──────────────────────────────────────────────────────────
 // (Nombre heredado de Leaflet: lo llama EFE/ui.js)
@@ -611,11 +595,11 @@ function efeInitLeafletMap() {
     if (!document.getElementById('efe-map') || efeMap) return;
 
     efeMap = CatlecMapGL.createMap('efe-map', { center: EFE_DEFAULT_CENTER, zoom: EFE_DEFAULT_ZOOM });
-    efeTooltip = CatlecMapGL.createTooltip(efeMap);
     efeIsDragClick = CatlecMapGL.trackDragClick(efeMap);
 
     efeMap.on('mousemove', efeOnMapMouseMove);
-    efeMap.getCanvas().addEventListener('mouseleave', () => efeSetMapHover(null));
+    efeMap.getCanvas().addEventListener('mouseleave', efeClearMapHover);
+
     efeMap.on('click', efeOnMapClick);
     efeMap.on('load', efeLoadMapLayers);
 }
@@ -715,7 +699,16 @@ function efeLoadMapLayers() {
         id: 'efe-shapes-top', type: 'line', source: 'efe-shapes', layout: roundLine, paint: shapePaint,
         filter: CatlecMapGL.inFilter('cod', [])
     }, before);
-    // Los trazados no reciben hover ni clic: solo los íconos (y las estaciones)
+    // Detección del hover y el clic sobre los trazados: franja ancha e invisible,
+    // solo donde el trazado se dibuja (feature-state width > 0)
+    efeMap.addLayer({
+        id: 'efe-shapes-hit', type: 'line', source: 'efe-shapes', layout: roundLine,
+        paint: {
+            'line-color': '#000000',
+            'line-opacity': 0,
+            'line-width': ['case', ['>', state('width', 0), 0], 14, 0]
+        }
+    }, before);
 
     // Estaciones de pasajeros EFE (estilo por estación vía feature-state)
     const estaciones = window.EFE_ESTACIONES_DATA;
@@ -762,7 +755,7 @@ function efeLoadMapLayers() {
 
 // ─── Visibilidad de capas ────────────────────────────────────────────────────
 function efeApplyLayerToggles() {
-    ['efe-shapes-line', 'efe-shapes-top'].forEach(id => CatlecMapGL.setLayerVisible(efeMap, id, efeShowEfeLines));
+    ['efe-shapes-line', 'efe-shapes-top', 'efe-shapes-hit'].forEach(id => CatlecMapGL.setLayerVisible(efeMap, id, efeShowEfeLines));
     if (efeMap.getLayer('efe-red-line')) CatlecMapGL.setLayerVisible(efeMap, 'efe-red-line', efeShowRed);
 }
 
@@ -957,37 +950,50 @@ function efeSetHover(projectName, lineName) {
 window.efeSetHover = efeSetHover;
 
 // ─── Eventos del mapa (capas WebGL) ──────────────────────────────────────────
-// Solo las estaciones se detectan en las capas WebGL; los trazados (servicios,
-// proyectos y Red EFE) no tienen hover ni clic: se eligen desde sus íconos o la tabla
-function efePickFeature(point) {
-    const layers = EFE_HOVER_LAYERS.filter(id => efeMap.getLayer(id));
-    const f = efeMap.queryRenderedFeatures(point, { layers })[0];
-    if (!f) return null;
-    const st = efeStationsInfo.find(s => s.id === String(f.properties.id));
-    return { kind: 'efe-station', id: String(f.properties.id), name: st ? st.name : 'Estación EFE' };
+// Trazado bajo el cursor: el servicio o proyecto al que pertenece. Un tramo con
+// servicio en operación es de ese servicio (se dibuja en azul marino aunque también
+// sea de un proyecto); si no, del proyecto.
+function efeTrazadoAt(point) {
+    if (!efeMapReady || !efeMap.getLayer('efe-shapes-hit')) return null;
+    const f = efeMap.queryRenderedFeatures(point, { layers: ['efe-shapes-hit'] })[0];
+    const cod = f ? String(f.properties.cod).trim() : null;
+    if (!cod) return null;
+    const line = efeGetActiveLineForShape(cod);
+    const proj = line ? null : efeGetActiveProjectForShape(cod);
+    return (line || proj) ? { cod, line, proj } : null;
 }
 
+// Hover sobre un trazado: se agranda igual que al pasar sobre su ícono (sin tooltip)
 function efeOnMapMouseMove(e) {
-    if (efeTooltip.moving || CatlecMapGL.isMarkerEvent(e)) return;
-    efeSetMapHover(efePickFeature(e.point), e.point);
-}
-
-function efeTooltipHtml(hit) {
-    return `<strong>${hit.name}</strong><br><span style="font-size:10.5px;color:#94a3b8;">Estación</span>`;
-}
-
-function efeSetMapHover(hit, point) {
-    const key = hit ? `${hit.kind}:${hit.id}` : null;
-    if (key !== efeMapHoverKey) {
-        efeMapHoverKey = key;
-        efeMap.getCanvas().style.cursor = hit ? 'pointer' : '';
+    if (CatlecMapGL.isMarkerEvent(e)) return;
+    const hit = efeTrazadoAt(e.point);
+    if (hit) {
+        efeMapHoverCod = hit.cod;
+        efeMap.getCanvas().style.cursor = 'pointer';
+        efeSetHover(hit.proj ? hit.proj.name : null, hit.line ? hit.line.service : null);
+        return;
     }
-    if (hit && point) efeTooltip.show(key, efeTooltipHtml(hit), point);
-    else if (efeTooltip.owner && !String(efeTooltip.owner).startsWith('marker:')) efeTooltip.hide();
+    efeClearMapHover();
+}
+
+// Sale del trazado (o del mapa): quita el hover que puso el mapa, no el de la tabla
+function efeClearMapHover() {
+    if (!efeMapHoverCod) return;
+    efeMapHoverCod = null;
+    if (efeMap) efeMap.getCanvas().style.cursor = '';
+    efeSetHover(null, null);
 }
 
 function efeOnMapClick(e) {
-    if (CatlecMapGL.isMarkerEvent(e)) return;
+    if (CatlecMapGL.isMarkerEvent(e) || efeIsDragClick()) return;
+
+    // Clic en un trazado: selecciona su servicio o proyecto, igual que su ícono
+    const hit = efeTrazadoAt(e.point);
+    if (hit) {
+        if (hit.line) efeOnClickOperatingLine(hit.line.service);
+        else efeSelectProject(hit.proj);
+        return;
+    }
 
     // Clic en el fondo (o en estaciones): deseleccionar
     efeState.selectedProjectName = null;
@@ -1071,7 +1077,6 @@ function efeRenderProjectMarkers(mapProjects) {
         clusterMarkers.forEach(m => {
             m.clusterMembers = clusterMarkers;
             const el = m.getElement();
-            const owner = 'marker:' + m.projectName;
 
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -1083,20 +1088,14 @@ function efeRenderProjectMarkers(mapProjects) {
                 } else {
                     const proj = (window.EFE_DATA.data || []).find(p => p.name === m.projectName);
                     clusterState.isClickedDeployed = false;
-                    efeTooltip.hide();
                     efeSelectProject(proj);
                 }
             });
-            el.addEventListener('mouseenter', (e) => {
+            el.addEventListener('mouseenter', () => {
                 efeSetHover(m.projectName, efeState.hoveredOperatingLine);
-                efeTooltip.show(owner, m.tooltipHtml, efeTooltip.pointFromEvent(e));
-            });
-            el.addEventListener('mousemove', (e) => {
-                efeTooltip.show(owner, m.tooltipHtml, efeTooltip.pointFromEvent(e));
             });
             el.addEventListener('mouseleave', () => {
                 efeSetHover(null, efeState.hoveredOperatingLine);
-                if (efeTooltip.owner === owner) efeTooltip.hide();
             });
 
             m.addTo(efeMap);
@@ -1123,16 +1122,6 @@ function efeCreateTrainMarker(proj, lngLat, isMiniDot = false, clusterCount = 1)
     marker.projectColor = typeColor;
     marker.isExpansion = isExp;
 
-    const tooltipColor = isExp ? '#1e9952' : '#d92534';
-    marker.tooltipHtml = clusterCount > 1
-        ? `<strong>${clusterCount} proyectos en este lugar</strong>`
-        : `<strong>${proj.name}</strong><br><span style="color:${tooltipColor};font-size:0.72rem;font-weight:600;">Tipo: ${proj.type || '—'}</span><br><span style="color:#94a3b8;font-size:0.68rem;">${proj.filial || 'Red General'}</span>`;
-    // Interfaz que usa efeApplyMarkerState para actualizar el contenido del tooltip
-    marker.setTooltipContent = (html) => {
-        marker.tooltipHtml = html;
-        efeTooltip.update('marker:' + marker.projectName, html);
-    };
-
     return marker;
 }
 
@@ -1156,24 +1145,17 @@ function efeRenderServiceMarkers(lines) {
 
         const marker = efeCreateServiceMarker(line, mid);
         const el = marker.getElement();
-        const owner = 'service:' + line.service;
 
         el.addEventListener('click', (e) => {
             e.stopPropagation();
             if (efeIsDragClick()) return;
-            efeTooltip.hide();
             efeOnClickOperatingLine(line.service);
         });
-        el.addEventListener('mouseenter', (e) => {
+        el.addEventListener('mouseenter', () => {
             efeOnHoverOperatingLine(line.service, true);
-            efeTooltip.show(owner, marker.tooltipHtml, efeTooltip.pointFromEvent(e));
-        });
-        el.addEventListener('mousemove', (e) => {
-            efeTooltip.show(owner, marker.tooltipHtml, efeTooltip.pointFromEvent(e));
         });
         el.addEventListener('mouseleave', () => {
             efeOnHoverOperatingLine(line.service, false);
-            if (efeTooltip.owner === owner) efeTooltip.hide();
         });
 
         marker.addTo(efeMap);
@@ -1193,14 +1175,6 @@ function efeCreateServiceMarker(line, lngLat) {
     const marker = new maplibregl.Marker({ element: el, anchor: 'center', subpixelPositioning: true }).setLngLat(lngLat);
     marker.service = line.service;
 
-    const km = Number(line.length_km) || 0;
-    const details = [
-        km ? `${km.toLocaleString('es-CL', { maximumFractionDigits: 1 })} km` : null,
-        line.stations ? `${line.stations} estaciones` : null
-    ].filter(Boolean).join(' · ');
-    marker.tooltipHtml = `<strong>${line.service}</strong><br>`
-        + `<span style="color:#60a5fa;font-size:0.72rem;font-weight:600;">Servicio en operación · ${line.filial || 'EFE'}</span><br>`
-        + `<span style="color:#94a3b8;font-size:0.68rem;">${details || (line.terminals || '')}</span>`;
     return marker;
 }
 

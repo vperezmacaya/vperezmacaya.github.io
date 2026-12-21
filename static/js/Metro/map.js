@@ -3,6 +3,9 @@
 // (mapa base, tooltip, vuelos, geometría, leyenda, clusters) vienen de
 // CatlecMapGL (common/map-gl.js).
 //
+// Tooltips: solo las estaciones (actuales y futuras). Los íconos, las líneas,
+// los trazados de proyectos y las comunas se destacan al pasar el mouse, sin tooltip.
+//
 // - Comunas, líneas operativas, estaciones y trazados de expansión son fuentes
 //   GeoJSON. Cada una se maneja como un "grupo de estilo" (metroCreateStyleGroup)
 //   cuyas features ofrecen setStyle / bringToFront / resetStyle: la lógica de
@@ -300,7 +303,7 @@ function metroBuildStyleContext(filteredProjects) {
         hovP.shapes.forEach(c => hoveredShapes.add(String(c)));
     }
 
-    return { projs, selectedName, hoveredName, selectedLine, hoveredLine, selectedProjId, visibleCods, selectedShapes, hoveredShapes };
+    return { projs, selectedName, hoveredName, selectedLine, hoveredLine, selectedProjId, hoveredProjId, visibleCods, selectedShapes, hoveredShapes };
 }
 
 // Estilo de un trazado de expansión. En el hover liviano no se reordena el SVG
@@ -395,9 +398,11 @@ function metroStyleExpansionShape(layer, ctx, bringHoveredToFront = true) {
 }
 
 // Líneas operativas y estaciones (existentes y futuras): dependen de la
-// selección y del hover de líneas operativas, no del hover de proyectos.
+// selección y del hover. El hover de una línea agranda la línea y sus
+// estaciones; el de un proyecto, su trazado (metroStyleExpansionShape) y sus
+// estaciones, con el mismo estilo.
 function metroStyleOperatingNetwork(ctx) {
-    const { selectedName, selectedLine, hoveredLine, selectedProjId } = ctx;
+    const { selectedName, selectedLine, hoveredLine, selectedProjId, hoveredProjId } = ctx;
 
     // 2. Capa de Red Actual de Metro (Líneas Operativas)
     if (metroExistingLinesLayer) {
@@ -530,8 +535,11 @@ function metroStyleOperatingNetwork(ctx) {
                         fillColor: baseStyle.fillColor
                     });
                 }
-            } else if (hoveredLine) {
-                const servesLine = metroStationServesLine(feat, hoveredLine);
+            } else if (hoveredLine || hoveredProjId) {
+                // Hover de una línea (sus estaciones) o de un proyecto (las suyas)
+                const servesLine = hoveredLine
+                    ? metroStationServesLine(feat, hoveredLine)
+                    : metroStationBelongsToProject(feat, hoveredProjId);
                 if (servesLine) {
                     layer.setStyle({
                         opacity: 1.0,
@@ -619,8 +627,11 @@ function metroStyleOperatingNetwork(ctx) {
                         fillColor: baseStyle.fillColor
                     });
                 }
-            } else if (hoveredLine) {
-                const servesLine = metroStationServesLine(feat, hoveredLine);
+            } else if (hoveredLine || hoveredProjId) {
+                // Hover de una línea (sus estaciones) o de un proyecto (las suyas)
+                const servesLine = hoveredLine
+                    ? metroStationServesLine(feat, hoveredLine)
+                    : metroStationBelongsToProject(feat, hoveredProjId);
                 if (servesLine) {
                     layer.setStyle({
                         opacity: 1.0,
@@ -655,7 +666,7 @@ function metroStyleOperatingNetwork(ctx) {
     }
 }
 
-// Estilo DOM de un ícono de proyecto: escala, color, opacidad, fan-out y tooltip
+// Estilo DOM de un ícono de proyecto: escala, color, opacidad y fan-out
 function metroApplyMarkerState(marker, ctx) {
     const { selectedName, hoveredName, selectedLine } = ctx;
     if (!marker || !marker.getElement) return;
@@ -752,19 +763,6 @@ function metroApplyMarkerState(marker, ctx) {
         }
     }
 
-    // Solo reescribir el tooltip si su contenido cambió: hacerlo en cada
-    // actualización re-renderiza y reposiciona el tooltip abierto (parpadeo).
-    const N = clusterMembers.length;
-    if (marker.setTooltipContent) {
-        const tipHtml = (N > 1 && !isClusterActive)
-            ? `<strong>${N} proyectos en este lugar</strong>`
-            : `<strong>${marker.projectName}</strong><br><span style="color:#60a5fa;font-size:0.72rem;font-weight:600;">Etapa: ${marker.projectStage || 'Proyecto de Expansión'}</span><br><span style="color:#94a3b8;font-size:0.68rem;">${marker.projectLine || 'Metro de Santiago'}</span>`;
-        if (marker._metroTipHtml !== tipHtml) {
-            marker.setTooltipContent(tipHtml);
-            marker._metroTipHtml = tipHtml;
-        }
-    }
-
     pulse.style.backgroundColor = bg;
     pulse.style.opacity = opacityVal;
     pulse.style.transform = `translate(${dx}px, ${dy}px) ${scaleStr}`;
@@ -789,8 +787,10 @@ function metroSetHover(projectName, lineName, projectId = null) {
 
     const ctx = metroBuildStyleContext(metroCurrentProjects());
 
+    // Red y estaciones: cambian con el hover de una línea y con el de un proyecto
+    // (sus estaciones se agrandan como las de una línea)
+    metroStyleOperatingNetwork(ctx);
     if (prevLine !== lineName) {
-        metroStyleOperatingNetwork(ctx);
         metroLineMarkers.forEach(marker => {
             if (marker.lineName === prevLine || marker.lineName === lineName) metroApplyLineMarkerState(marker, ctx);
         });
@@ -1128,7 +1128,6 @@ function metroLoadMapLayers() {
     metroExistingLinesLayer.eachLayer(item => {
         const p = item.feature.properties || {};
         item.lineName = p.name || `Línea ${p.ref || ''}`;
-        item.tooltipHtml = `<strong>${item.lineName}</strong><br><span style="font-size:10.5px;color:#38bdf8;">Red Metro de Santiago</span>`;
     });
 
     // 2. Estaciones existentes
@@ -1158,10 +1157,6 @@ function metroLoadMapLayers() {
             metroShapeGeometries[cod].push(item);
         }
         item.projs = metroShapeToProjects[cod] || [];
-        const projName = item.projs.length > 0 ? item.projs[0].name : props.name;
-        const projStage = item.projs.length > 0 ? item.projs[0].stage : 'En desarrollo';
-        const projLine = item.projs.length > 0 ? item.projs[0].line : props.linea;
-        item.tooltipHtml = `<strong>${projName}</strong><br><span style="color:#60a5fa;font-size:0.72rem;font-weight:600;">Etapa: ${projStage || 'En desarrollo'}</span><br><span style="color:#94a3b8;font-size:0.68rem;">${projLine || 'Metro de Santiago'}</span>`;
     });
 
     // ─── Fuentes y capas (orden de dibujo: comunas → líneas → trazados → estaciones)
@@ -1396,20 +1391,26 @@ function metroSetMapHover(hit, point) {
         if (prev && prev.kind === 'expansion' && metroState.hoveredProjectName) {
             metroSetHover(null, metroState.hoveredOperatingLine);
         }
+        if (prev && prev.kind === 'line' && metroState.hoveredOperatingLine) {
+            metroSetHover(metroState.hoveredProjectName, null, metroState.hoveredProjectId);
+        }
         if (prev && prev.kind === 'comuna') metroComunaMouseOut(prev.item);
-        // Entrada al nuevo
+        // Entrada al nuevo: el trazado de un proyecto o de una línea se agranda
+        // igual que al pasar sobre su ícono
         if (hit && hit.kind === 'expansion' && hit.item.projs.length > 0) {
             metroSetHover(hit.item.projs[0].name, metroState.hoveredOperatingLine);
+        }
+        if (hit && hit.kind === 'line') {
+            metroSetHover(null, hit.item.lineName);
         }
         if (hit && hit.kind === 'comuna') metroComunaMouseOver(hit.item);
         metroMap.getCanvas().style.cursor = hit ? 'pointer' : '';
     }
 
-    if (hit && point) {
-        const isComuna = hit.kind === 'comuna';
-        const html = isComuna ? `<strong>${hit.item.feature.properties.comuna}</strong>` : hit.item.tooltipHtml;
-        metroTooltip.show(`${hit.kind}:${hit.item.id}`, html, point, isComuna ? { className: 'metro-comuna-name-tooltip' } : {});
-    } else if (metroTooltip.owner && !String(metroTooltip.owner).startsWith('marker:')) {
+    // Tooltip solo para las estaciones (actuales y futuras)
+    if (hit && point && hit.kind === 'station') {
+        metroTooltip.show(`${hit.kind}:${hit.item.id}`, hit.item.tooltipHtml, point);
+    } else if (metroTooltip.owner) {
         metroTooltip.hide();
     }
 }
@@ -1499,15 +1500,7 @@ function metroCreateSubwayMarker(proj, lngLat, isMiniDot = false, clusterCount =
     marker.projectStage = proj.stage || proj.type || 'Proyecto de Expansión';
     marker.projectLine = proj.line || 'Metro de Santiago';
     marker.projectColor = projectColor;
-    marker.tooltipHtml = clusterCount > 1
-        ? `<strong>${clusterCount} proyectos en este lugar</strong>`
-        : `<strong>${proj.name}</strong><br><span style="color:#60a5fa;font-size:0.72rem;font-weight:600;">Etapa: ${marker.projectStage}</span><br><span style="color:#94a3b8;font-size:0.68rem;">${marker.projectLine}</span>`;
-
-    // Interfaz que usa metroApplyMarkerState (contenido del tooltip y orden)
-    marker.setTooltipContent = (html) => {
-        marker.tooltipHtml = html;
-        metroTooltip.update('marker:' + marker.projectName, html);
-    };
+    // Interfaz que usa metroApplyMarkerState (orden)
     marker.setZIndexOffset = (z) => { el.style.zIndex = String(z); };
 
     return marker;
@@ -1566,24 +1559,17 @@ function metroRenderLineMarkers() {
 
         const marker = metroCreateLineMarker(line, mid);
         const el = marker.getElement();
-        const owner = 'line-marker:' + line.line;
 
         el.addEventListener('click', (e) => {
             e.stopPropagation();
             if (metroIsDragClick()) return;
-            metroTooltip.hide();
             if (typeof metroOnClickOperatingLine === 'function') metroOnClickOperatingLine(line.line);
         });
-        el.addEventListener('mouseenter', (e) => {
+        el.addEventListener('mouseenter', () => {
             if (typeof metroOnHoverOperatingLine === 'function') metroOnHoverOperatingLine(line.line, true);
-            metroTooltip.show(owner, marker.tooltipHtml, metroTooltip.pointFromEvent(e));
-        });
-        el.addEventListener('mousemove', (e) => {
-            metroTooltip.show(owner, marker.tooltipHtml, metroTooltip.pointFromEvent(e));
         });
         el.addEventListener('mouseleave', () => {
             if (typeof metroOnHoverOperatingLine === 'function') metroOnHoverOperatingLine(line.line, false);
-            if (metroTooltip.owner === owner) metroTooltip.hide();
         });
 
         if (metroShowExistingLines) marker.addTo(metroMap);
@@ -1602,15 +1588,6 @@ function metroCreateLineMarker(line, lngLat) {
 
     const marker = new maplibregl.Marker({ element: el, anchor: 'center', subpixelPositioning: true }).setLngLat(lngLat);
     marker.lineName = line.line;
-
-    const km = Number(line.length_km) || 0;
-    const details = [
-        km ? `${km.toLocaleString('es-CL', { maximumFractionDigits: 1 })} km` : null,
-        line.stations ? `${line.stations} estaciones` : null
-    ].filter(Boolean).join(' · ');
-    marker.tooltipHtml = `<strong>${line.line}</strong><br>`
-        + `<span style="color:#60a5fa;font-size:0.72rem;font-weight:600;">Línea en operación${line.terminals ? ' · ' + line.terminals : ''}</span><br>`
-        + `<span style="color:#94a3b8;font-size:0.68rem;">${details}</span>`;
     return marker;
 }
 
@@ -1697,8 +1674,6 @@ function metroRenderProjectMarkers(mapProjects) {
         clusterMarkers.forEach(m => {
             m.clusterMembers = clusterMarkers;
             const el = m.getElement();
-            const owner = 'marker:' + m.projectName;
-
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (metroIsDragClick()) return;
@@ -1715,15 +1690,10 @@ function metroRenderProjectMarkers(mapProjects) {
                     }
                 }
             });
-            el.addEventListener('mouseenter', (e) => {
+            el.addEventListener('mouseenter', () => {
                 metroSetHover(m.projectName, metroState.hoveredOperatingLine);
-                metroTooltip.show(owner, m.tooltipHtml, metroTooltip.pointFromEvent(e));
-            });
-            el.addEventListener('mousemove', (e) => {
-                metroTooltip.show(owner, m.tooltipHtml, metroTooltip.pointFromEvent(e));
             });
             el.addEventListener('mouseleave', () => {
-                if (metroTooltip.owner === owner) metroTooltip.hide();
                 if (metroState.hoveredProjectName) {
                     metroSetHover(null, metroState.hoveredOperatingLine);
                 }
